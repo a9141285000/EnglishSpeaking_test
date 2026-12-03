@@ -1,0 +1,2436 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>双语跟读与逐词发音评估助手</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'media',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans SC', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    @keyframes pulse-ring-red {
+      0% { transform: scale(0.95); opacity: 0.7; }
+      70% { transform: scale(1.16); opacity: 0; }
+      100% { transform: scale(1.16); opacity: 0; }
+    }
+    @keyframes pulse-ring-emerald {
+      0% { transform: scale(0.96); opacity: 0.65; }
+      75% { transform: scale(1.12); opacity: 0; }
+      100% { transform: scale(1.12); opacity: 0; }
+    }
+    @keyframes wave-bar {
+      0%, 100% { height: 6px; }
+      50% { height: 22px; }
+    }
+    @keyframes word-pop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+    .animate-ring-red {
+      animation: pulse-ring-red 1.4s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+    .animate-ring-ready {
+      animation: pulse-ring-emerald 1.8s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+    }
+    .wave-bar {
+      animation: wave-bar 0.75s ease-in-out infinite;
+    }
+    .wave-bar:nth-child(2) { animation-delay: 0.15s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.3s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.45s; }
+    .wave-bar:nth-child(5) { animation-delay: 0.2s; }
+    .word-pop {
+      animation: word-pop 0.28s ease-out;
+    }
+  </style>
+<style>#recordGuideBadge { display: none !important; }</style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-indigo-500 selection:text-white">
+  <div id="app" class="max-w-4xl mx-auto px-4 py-5 sm:py-8 space-y-5">
+    <!-- 顶部栏：品牌标题 + 语音/交互参数 -->
+    <header class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-600 to-blue-600 text-white flex items-center justify-center shadow-md shadow-indigo-500/20 shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight">双语跟读与逐词发音评估</h1>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">先听英中双语 → 按下大按钮开口跟读 → 字母实时变绿/变红</p>
+        </div>
+      </div>
+
+      <!-- 语音与录音模式控制 -->
+      <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+        <label class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 px-3 py-2 rounded-xl">
+          <span class="text-slate-500 dark:text-slate-400">口音</span>
+          <select id="enAccentSelect" class="bg-transparent font-semibold text-slate-800 dark:text-slate-100 focus:outline-none cursor-pointer">
+            <option value="en-US">美音 (en-US)</option>
+            <option value="en-GB">英音 (en-GB)</option>
+          </select>
+        </label>
+
+        <label class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 px-3 py-2 rounded-xl">
+          <span class="text-slate-500 dark:text-slate-400">语速</span>
+          <select id="rateSelect" class="bg-transparent font-semibold text-slate-800 dark:text-slate-100 focus:outline-none cursor-pointer">
+            <option value="0.7">0.7x 慢速</option>
+            <option value="0.85">0.85x 稍慢</option>
+            <option value="1.0" selected>1.0x 正常</option>
+            <option value="1.2">1.2x 快速</option>
+          </select>
+        </label>
+
+        <button id="autoRecordModeBtn" type="button" aria-pressed="false" class="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 px-3 py-2 rounded-xl font-medium transition cursor-pointer">
+          <span id="autoRecordDot" class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+          <span>播报后: <strong id="autoRecordLabel" class="text-indigo-600 dark:text-indigo-400">手动按键录音</strong></span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 浏览器兼容性与模拟测试入口提示 -->
+    <div id="compatBanner" class="hidden rounded-2xl border border-amber-300 bg-amber-50 dark:bg-amber-950/50 dark:border-amber-800 p-4 text-xs sm:text-sm text-amber-800 dark:text-amber-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div id="compatMessage" class="space-y-1"></div>
+      <button id="openSimFromBannerBtn" type="button" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs shrink-0 transition cursor-pointer">
+        开启键盘输入练习
+      </button>
+    </div>
+
+    <!-- 课程仓库：本地 IndexedDB + GitHub JSON 同步 -->
+    <section class="bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-900 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="w-9 h-9 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 flex items-center justify-center">📚</span>
+          <div>
+            <h2 class="text-sm sm:text-base font-bold">英语课程仓库</h2>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">本地 IndexedDB 保存 · GitHub 云端备份与同步</p>
+          </div>
+        </div>
+        <span id="repoStatus" class="text-xs px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">本地仓库准备中</span>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto_auto] gap-2">
+        <label class="block">
+          <span class="block text-xs font-medium text-slate-500 mb-1">当前课程 / Lesson</span>
+          <select id="repoLessonSelect" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-sm">
+            <option value="">正在加载课程...</option>
+          </select>
+        </label>
+        <button id="repoNewLessonBtn" type="button" class="self-end px-3 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">＋ 新建课程</button>
+        <button id="repoRenameLessonBtn" type="button" class="self-end px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold">重命名</button>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <label class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 text-xs font-semibold cursor-pointer">
+          📥 导入 Excel / CSV / TXT
+          <input id="repoImportFile" type="file" accept=".xlsx,.xls,.csv,.txt,.tsv" class="hidden" />
+        </label>
+        <button id="repoExportBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-semibold">导出仓库 JSON</button>
+        <button id="repoDeleteLessonBtn" type="button" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 text-xs font-semibold">删除当前课程</button>
+      </div>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400">
+        导入表格建议使用三列：Lesson、English、Chinese。TXT 每行使用「英文 | 中文」，也可在行首写 Lesson 名称。
+      </p>
+
+      <!-- GitHub 仓库文件选择器：从仓库中选择 TXT / CSV / Excel 作为新课程 -->
+      <div id="repoBrowserModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 p-4 items-center justify-center">
+        <div class="w-full max-w-2xl max-h-[85vh] overflow-hidden rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-700 flex flex-col">
+          <div class="p-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-base">从 GitHub 仓库选择课程文件</h3>
+              <p id="repoBrowserPath" class="text-xs text-slate-500 mt-1">仓库根目录</p>
+            </div>
+            <button id="repoBrowserClose" type="button" class="px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-sm">关闭</button>
+          </div>
+          <div class="p-3 flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800">
+            <button id="repoBrowserUp" type="button" class="px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-semibold">↑ 上一级</button>
+            <span class="text-xs text-slate-500">选择 TXT / CSV / TSV / XLSX / XLS，或仓库 JSON 文件</span>
+          </div>
+          <div id="repoBrowserList" class="p-3 overflow-y-auto space-y-2 min-h-[180px]">
+            <p class="text-sm text-slate-500">正在读取仓库文件...</p>
+          </div>
+          <div class="p-3 border-t border-slate-200 dark:border-slate-700 text-xs text-slate-500">
+            选择文件后会自动创建同名课程并导入内容；如果文件包含 Lesson 列，会按列名分组。
+          </div>
+        </div>
+      </div>
+
+      <details class="border-t border-slate-200 dark:border-slate-800 pt-3">
+        <summary class="cursor-pointer text-xs font-semibold text-indigo-700 dark:text-indigo-300">☁️ GitHub 云端同步设置</summary>
+        <div class="pt-3 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <label class="text-xs">GitHub 用户名 / Organization
+              <input id="ghOwner" type="text" placeholder="your-github-name" class="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2"/>
+            </label>
+            <label class="text-xs">仓库名称
+              <input id="ghRepo" type="text" placeholder="english-learning-repository" class="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2"/>
+            </label>
+            <label class="text-xs">分支
+              <input id="ghBranch" type="text" value="main" class="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2"/>
+            </label>
+            <label class="text-xs">数据文件路径
+              <input id="ghPath" type="text" value="data/repository.json" class="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2"/>
+            </label>
+          </div>
+          <label class="block text-xs">GitHub Personal Access Token（仅保存在当前浏览器会话，不会写入仓库）
+            <input id="ghToken" type="password" autocomplete="off" placeholder="github_pat_..." class="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2"/>
+          </label>
+          <div class="flex flex-wrap gap-2">
+            <button id="ghSaveConfigBtn" type="button" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-semibold">保存仓库设置</button>
+            <button id="ghPullBtn" type="button" class="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">从 GitHub 拉取</button>
+            <button id="ghPushBtn" type="button" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">推送到 GitHub</button>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">建议使用仅对该仓库有 Contents 读写权限的 Fine-grained token。不要把 Token 发给别人或提交到 GitHub。</p>
+          <p id="ghSyncMessage" class="text-xs text-slate-500" aria-live="polite">尚未同步。</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- 句库导航与自定义管理抽屉 -->
+    <section class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">精选口语句库</span>
+          <span id="sentenceCounter" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">1 / 10</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="toggleSimBtn" type="button" class="hidden" aria-hidden="true" tabindex="-1">键盘输入练习</button>
+          <button id="toggleEditorBtn" type="button" class="inline-flex items-center gap-1 text-xs font-medium px-3 py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:bg-indigo-950/70 dark:hover:bg-indigo-900/70 dark:text-indigo-300 transition cursor-pointer">
+            <span id="toggleEditorText">➕ 添加 / 批量导入句子</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 快捷句库胶囊列表 -->
+      <div id="presetChips" class="flex gap-2 overflow-x-auto pb-1"></div>
+
+      <!-- 模拟跟读测试面板（无麦克风或调试时可输入模拟语音文本） -->
+      <div id="simPanel" class="hidden pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-600 dark:text-slate-300">⌨️ 键盘输入练习（无需麦克风，输入英文即可实时评估）</span>
+          <button id="fillPartialSimBtn" type="button" class="text-xs text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">填入部分正确示例</button>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="simInput" type="text" autocomplete="off" placeholder="直接输入英文句子；每输入一个单词，上方就会实时显示匹配情况..." class="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <button id="applySimFinalBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition cursor-pointer shrink-0">
+            完成键盘评估
+          </button>
+        </div>
+      </div>
+
+      <!-- 自定义句子 & 批量导入抽屉 -->
+      <div id="editorPanel" class="hidden pt-3 border-t border-slate-200 dark:border-slate-800 space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div>
+            <label for="editEnInput" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">英文句子 (English)</label>
+            <textarea id="editEnInput" rows="2" placeholder="输入英文句子..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          </div>
+          <div>
+            <label for="editZhInput" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">中文释义 (Chinese)</label>
+            <textarea id="editZhInput" rows="2" placeholder="输入中文翻译..." class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="saveCurrentEditBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white transition cursor-pointer">
+              更新当前句
+            </button>
+            <button id="addNewPairBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-emerald-600 hover:bg-emerald-700 text-white transition cursor-pointer">
+              + 新增为下一句
+            </button>
+            <button id="deleteCurrentBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:hover:bg-rose-900/60 dark:text-rose-300 transition cursor-pointer">
+              删除当前句
+            </button>
+          </div>
+          <button id="resetPresetsBtn" type="button" class="text-xs text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 underline cursor-pointer">
+            恢复默认 10 句库
+          </button>
+        </div>
+
+        <!-- 批量导入区域 -->
+        <div class="pt-3 border-t border-slate-200/80 dark:border-slate-800 space-y-2">
+          <label for="batchImportInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300">
+            批量导入双语句子（每行一句，使用 <code class="px-1 py-0.5 rounded bg-slate-100 dark:bg-slate-800">|</code> 或制表符分隔英文与中文）
+          </label>
+          <textarea id="batchImportInput" rows="3" placeholder="例如：&#10;Practice makes perfect. | 熟能生巧。&#10;How is everything going with you? | 你最近一切都好吗？" class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          <div class="flex justify-end">
+            <button id="batchImportBtn" type="button" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-900 dark:bg-slate-700 dark:hover:bg-slate-600 text-white transition cursor-pointer">
+              📥 批量追加到句库
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 核心双语展示与逐词变绿/变红互动卡片 -->
+    <main class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 sm:p-7 shadow-sm space-y-6">
+      <!-- 跟读与听写合并在同一个学习训练模块 -->
+      <section class="rounded-2xl border border-indigo-200 dark:border-indigo-900 bg-indigo-50/60 dark:bg-indigo-950/20 p-3 sm:p-4 space-y-3">
+        <div>
+          <h2 class="font-bold text-sm sm:text-base">学习训练</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">同一课程、同一句库，切换跟读或听写模式</p>
+        </div>
+        <div class="grid grid-cols-2 gap-2" role="tablist" aria-label="训练模式">
+          <button id="followModeTab" type="button" role="tab" aria-selected="true" class="rounded-xl px-3 py-3 text-sm font-bold bg-indigo-600 text-white shadow-sm">
+            🎙️ 跟读训练<span class="block text-[11px] font-normal opacity-85 mt-1">听示范 · 开口朗读 · 发音评估</span>
+          </button>
+          <button id="dictationModeTab" type="button" role="tab" aria-selected="false" class="rounded-xl px-3 py-3 text-sm font-bold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+            ✍️ 听写训练<span class="block text-[11px] font-normal opacity-85 mt-1">听英文 · 输入句子 · 拼写评估</span>
+          </button>
+        </div>
+        <div id="dictationModeTools" class="hidden rounded-xl bg-white/80 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 p-3 flex flex-wrap items-center gap-2">
+          <button id="playDictationBtn" type="button" class="rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold px-4 py-2.5">🔊 播放听写内容</button>
+          <button id="showDictationAnswerBtn" type="button" class="rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs sm:text-sm font-semibold px-4 py-2.5">👁️ 显示答案</button>
+          <span class="text-[11px] text-slate-500 dark:text-slate-400">先听英文，再在下方输入；提交后查看评估结果。</span>
+        </div>
+      </section>
+      <!-- 顶部双语播报快捷工具栏 -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="fullFlowBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-indigo-500/20 flex items-center gap-1.5 transition cursor-pointer">
+            <span>▶️ 完整练习流程（读英 → 读中 → 提示录音）</span>
+          </button>
+          <button id="playEnBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs sm:text-sm font-medium transition cursor-pointer">
+            🔊 读一遍英文
+          </button>
+          <button id="playZhBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs sm:text-sm font-medium transition cursor-pointer">
+            🇨🇳 读一遍中文
+          </button>
+          <button id="playBothBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs sm:text-sm font-medium transition cursor-pointer">
+            🔁 英+中连读
+          </button>
+        </div>
+
+        <button id="voiceTestBtn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 dark:bg-amber-950 dark:text-amber-200 text-xs sm:text-sm font-semibold transition cursor-pointer">🔊 测试语音</button>
+        <button id="stopSpeechBtn" type="button" class="hidden px-3 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 dark:bg-rose-950 dark:text-rose-300 text-xs font-semibold transition cursor-pointer">
+          ⏹ 停止播报
+        </button>
+      </div>
+
+      <!-- 跟读重放设置：整句重复次数；单词点读也遵循 1/3/5 次 -->
+      <div class="flex flex-wrap items-center gap-2 rounded-xl bg-slate-50 dark:bg-slate-800/50 p-3">
+        <label for="repeatModeSelect" class="text-xs font-semibold text-slate-600 dark:text-slate-300">重放次数</label>
+        <select id="repeatModeSelect" class="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-semibold">
+          <option value="1">1 遍</option>
+          <option value="3" selected>3 遍</option>
+          <option value="5">5 遍</option>
+          <option value="until">直到完全正确</option>
+        </select>
+        <button id="repeatSentenceBtn" type="button" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">
+          🔁 重放当前句子
+        </button>
+        <span id="repeatStatus" class="text-xs text-slate-500 dark:text-slate-400">点击单词可只重听该词；重放按钮播放整句。</span>
+      </div>
+
+      <!-- 跟读模式显示英文答案；听写模式默认隐藏 -->
+      <div id="targetEnglishBlock" class="space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span class="font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+            English 跟读目标（点击任意单词可单独听发音）
+          </span>
+          <div class="flex items-center gap-3 text-slate-500 dark:text-slate-400">
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span>正确字母
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-sm bg-rose-500"></span>错误字母
+            </span>
+          </div>
+        </div>
+
+        <!-- 目标英语：按单词分组显示，点击单词仍可单独听发音 -->
+        <div class="space-y-2">
+          <div class="text-xs font-semibold text-slate-500 dark:text-slate-400">目标英语（标准答案）</div>
+          <div id="wordCardsContainer" class="p-4 sm:p-6 rounded-2xl bg-slate-50/90 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center gap-2 sm:gap-2.5 min-h-[80px]">
+            <!-- 由 JS 动态渲染目标单词 -->
+          </div>
+        </div>
+
+        <!-- 逐字母输入 / 识别进度 -->
+        <div class="space-y-3 rounded-2xl border border-indigo-200 dark:border-indigo-900 bg-indigo-50/50 dark:bg-indigo-950/20 p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold text-indigo-700 dark:text-indigo-300">原句（根据你的输入逐字母判定）</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">正确位置绿色 · 错误位置红色 · 尚未输入保持灰色</div>
+          </div>
+          <div id="letterInputDisplay" aria-live="polite" class="min-h-[54px] rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-3 text-lg sm:text-xl font-mono leading-relaxed break-words">
+            <span class="text-slate-400">等待输入或语音识别……</span>
+          </div>
+          <label for="letterInput" class="block text-xs font-medium text-slate-600 dark:text-slate-300">键盘输入（在这里逐字母输入英文）</label>
+          <textarea id="letterInput" rows="2" autocomplete="off" spellcheck="false"
+            placeholder="Start typing the English sentence here..."
+            class="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-3 text-base font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">跟读模式显示逐字母对照；听写模式会隐藏答案，提交后再查看评估结果。</p>
+            <button id="finishLetterInputBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition cursor-pointer">
+              完成评估
+            </button>
+          </div>
+        </div>
+
+        <!-- 中文释义卡片 -->
+        <div class="px-4 py-3.5 rounded-2xl bg-slate-50/70 dark:bg-slate-800/30 border border-slate-200/60 dark:border-slate-800/80 flex items-center justify-between gap-3">
+          <p id="displayZh" class="text-base sm:text-lg font-medium text-slate-700 dark:text-slate-200"></p>
+          <span id="ttsPhaseTag" class="hidden text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 shrink-0">
+            正在播报...
+          </span>
+        </div>
+      </div>
+
+      <!-- 简洁语音控制区：开始/结束、重读、键盘输入 -->
+      <div id="recordControlArea" class="pt-2 pb-1 flex flex-col items-center gap-3">
+        <div id="recordGuideBadge" class="hidden">
+          <span id="recordGuideDot"></span>
+          <span id="recordGuideText">准备开始</span>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 w-full">
+          <button id="mainRecordBtn" type="button"
+            class="px-8 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.985] text-white font-bold text-base shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer select-none">
+            <span id="recordBtnIconWrap" class="inline-flex items-center justify-center">
+              <svg id="micIconSvg" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
+              </svg>
+              <div id="waveBarsWrap" class="hidden items-center justify-center gap-1 h-6">
+                <span class="wave-bar w-1 bg-white rounded-full"></span>
+                <span class="wave-bar w-1 bg-white rounded-full"></span>
+                <span class="wave-bar w-1 bg-white rounded-full"></span>
+                <span class="wave-bar w-1 bg-white rounded-full"></span>
+                <span class="wave-bar w-1 bg-white rounded-full"></span>
+              </div>
+            </span>
+            <span id="mainRecordBtnText">开始</span>
+          </button>
+
+          <button id="rereadVoiceBtn" type="button"
+            class="px-5 py-3.5 rounded-xl bg-indigo-100 hover:bg-indigo-200 dark:bg-indigo-950 dark:hover:bg-indigo-900 text-indigo-700 dark:text-indigo-300 font-semibold text-sm transition cursor-pointer">
+            ↻ 重读
+          </button>
+
+          <button id="openKeyboardModeBtn" type="button"
+            class="px-5 py-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-sm transition cursor-pointer">
+            ⌨️ 键盘输入
+          </button>
+        </div>
+      </div>
+    </main>
+
+    <!-- 评估结果与实时转写对比面板 -->
+    <section class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <h2 class="text-sm sm:text-base font-bold">本次跟读评估结果</h2>
+          <span id="accuracyBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+            等待跟读
+          </span>
+        </div>
+
+        <!-- 统计数据胶囊 -->
+        <div class="flex items-center gap-2 text-xs font-semibold">
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+            总词数: <strong id="statTotalWords">0</strong>
+          </span>
+          <span class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
+            ✓ 绿词: <strong id="statGreenWords">0</strong>
+          </span>
+          <span class="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300">
+            ✕ 红词: <strong id="statRedWords">0</strong>
+          </span>
+        </div>
+      </div>
+
+      <!-- 语音识别到的实时内容对比框 -->
+      <div class="rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-800 p-4 space-y-1">
+        <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">语音识别 / 键盘输入内容</div>
+        <p id="recognizedTranscript" class="text-sm sm:text-base text-slate-600 dark:text-slate-300 italic">
+          尚未开始录音，点击上方绿色大按钮即可开始...
+        </p>
+      </div>
+
+      <!-- 快捷操作栏：再练一次 / 上一句 / 下一句 -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div class="flex items-center gap-2">
+          <button id="prevBtn" type="button" class="px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs sm:text-sm font-medium transition cursor-pointer">
+            ← 上一句
+          </button>
+          <button id="retryBtn" type="button" class="px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 dark:text-amber-200 border border-amber-200/70 dark:border-amber-800/60 text-xs sm:text-sm font-semibold transition cursor-pointer">
+            🔄 再练一次
+          </button>
+        </div>
+
+        <button id="nextBtn" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer">
+          下一句练习 →
+        </button>
+      </div>
+
+      <!-- 非阻塞 Toast 提示消息 -->
+      <div id="toastBox" class="hidden rounded-xl px-4 py-2.5 text-xs sm:text-sm font-medium"></div>
+    </section>
+  </div>
+
+  <script>
+    /**
+     * 双语跟读与逐词发音评估应用
+     * 核心特性：
+     * 1. 读英文 -> 读中文 -> 视觉与提示音引导用户主动点击超大按钮开始录音
+     * 2. 录音过程中根据 SpeechRecognition 实时返回结果，将英文句子逐词变绿（清晰）或变红（未识别/漏读）
+     * 3. 点击句子中任意单词可单独听标准发音，重点攻克红词
+     */
+    (function () {
+      const DEFAULT_SENTENCES = [
+        {
+          en: "Could you please speak a little slower so I can catch every word?",
+          zh: "请问你能说得稍微慢一点吗？这样我能听清每一个词。"
+        },
+        {
+          en: "Consistency is more important than intensity when learning a language.",
+          zh: "学习语言时，持之以恒比一时冲动更重要。"
+        },
+        {
+          en: "I'm looking forward to hearing your thoughts on this project.",
+          zh: "我很期待听到你对这个项目的想法。"
+        },
+        {
+          en: "Would you mind if I opened the window for some fresh air?",
+          zh: "你介意我打开窗户透透气吗？"
+        },
+        {
+          en: "Let's grab a cup of coffee and catch up on things.",
+          zh: "我们去喝杯咖啡，顺便聊聊近况吧。"
+        },
+        {
+          en: "Thank you so much for taking the time to help me out today.",
+          zh: "非常感谢你今天抽出时间来帮我的忙。"
+        },
+        {
+          en: "Could you recommend a good local restaurant around here?",
+          zh: "你能推荐一家这附近不错的当地餐厅吗？"
+        },
+        {
+          en: "Small daily improvements over time lead to remarkable results.",
+          zh: "日积月累的微小进步，最终会带来惊人的成果。"
+        },
+        {
+          en: "I'll double check the schedule and get back to you shortly.",
+          zh: "我会再核对一下日程安排，很快回复你。"
+        },
+        {
+          en: "Practice makes progress, so don't be afraid of making mistakes.",
+          zh: "练习带来进步，所以不要害怕犯错。"
+        }
+      ];
+
+      const STORAGE_KEY = "bilingual_word_eval_sentences_v2";
+      const PROGRESS_KEY = "bilingual_word_eval_index_v2";
+
+      const SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+      const hasTTS = typeof window.speechSynthesis !== "undefined" && typeof window.SpeechSynthesisUtterance !== "undefined";
+      const hasSTT = Boolean(SpeechRecognitionCtor);
+
+      // 应用核心状态
+      const state = {
+        sentences: loadSentences(),
+        currentIndex: loadSavedIndex(),
+        enAccent: "en-US",
+        rate: 1.0,
+        autoRecordAfterFlow: false, // 默认关闭自动抢麦，播报后高亮提示用户点击大按钮
+        ttsState: "idle", // 'idle' | 'speaking-en' | 'speaking-zh' | 'speaking-word'
+        recState: "idle", // 'idle' | 'ready-prompt' | 'recording' | 'evaluated'
+        transcript: "",
+        wordTokens: [], // [{ raw, clean, status: 'neutral' | 'green' | 'red' }]
+        sessionToken: 0
+      };
+
+      let recognitionInstance = null;
+      let stopRequestedByUser = false;
+      let repeatLoopActive = false;
+      let repeatLoopToken = 0;
+      let repeatInputMode = "voice";
+      let availableVoices = [];
+      let toastTimer = null;
+
+      // DOM 元素引用
+      const dom = {
+        enAccentSelect: document.getElementById("enAccentSelect"),
+        rateSelect: document.getElementById("rateSelect"),
+        repeatModeSelect: document.getElementById("repeatModeSelect"),
+        repeatSentenceBtn: document.getElementById("repeatSentenceBtn"),
+        repeatStatus: document.getElementById("repeatStatus"),
+        autoRecordModeBtn: document.getElementById("autoRecordModeBtn"),
+        autoRecordDot: document.getElementById("autoRecordDot"),
+        autoRecordLabel: document.getElementById("autoRecordLabel"),
+        compatBanner: document.getElementById("compatBanner"),
+        compatMessage: document.getElementById("compatMessage"),
+        openSimFromBannerBtn: document.getElementById("openSimFromBannerBtn"),
+        sentenceCounter: document.getElementById("sentenceCounter"),
+        toggleSimBtn: document.getElementById("toggleSimBtn"),
+        toggleEditorBtn: document.getElementById("toggleEditorBtn"),
+        toggleEditorText: document.getElementById("toggleEditorText"),
+        presetChips: document.getElementById("presetChips"),
+        simPanel: document.getElementById("simPanel"),
+        simInput: document.getElementById("simInput"),
+        fillPartialSimBtn: document.getElementById("fillPartialSimBtn"),
+        applySimFinalBtn: document.getElementById("applySimFinalBtn"),
+        editorPanel: document.getElementById("editorPanel"),
+        editEnInput: document.getElementById("editEnInput"),
+        editZhInput: document.getElementById("editZhInput"),
+        saveCurrentEditBtn: document.getElementById("saveCurrentEditBtn"),
+        addNewPairBtn: document.getElementById("addNewPairBtn"),
+        deleteCurrentBtn: document.getElementById("deleteCurrentBtn"),
+        resetPresetsBtn: document.getElementById("resetPresetsBtn"),
+        batchImportInput: document.getElementById("batchImportInput"),
+        batchImportBtn: document.getElementById("batchImportBtn"),
+        fullFlowBtn: document.getElementById("fullFlowBtn"),
+        playEnBtn: document.getElementById("playEnBtn"),
+        playZhBtn: document.getElementById("playZhBtn"),
+        playBothBtn: document.getElementById("playBothBtn"),
+        voiceTestBtn: document.getElementById("voiceTestBtn"),
+        stopSpeechBtn: document.getElementById("stopSpeechBtn"),
+        wordCardsContainer: document.getElementById("wordCardsContainer"),
+        letterInputDisplay: document.getElementById("letterInputDisplay"),
+        letterInput: document.getElementById("letterInput"),
+        finishLetterInputBtn: document.getElementById("finishLetterInputBtn"),
+        displayZh: document.getElementById("displayZh"),
+        ttsPhaseTag: document.getElementById("ttsPhaseTag"),
+        recordControlArea: document.getElementById("recordControlArea"),
+        recordGuideBadge: document.getElementById("recordGuideBadge"),
+        recordGuideDot: document.getElementById("recordGuideDot"),
+        recordGuideText: document.getElementById("recordGuideText"),
+        recordBtnPulseRing: document.getElementById("recordBtnPulseRing"),
+        mainRecordBtn: document.getElementById("mainRecordBtn"),
+        micIconSvg: document.getElementById("micIconSvg"),
+        waveBarsWrap: document.getElementById("waveBarsWrap"),
+        mainRecordBtnText: document.getElementById("mainRecordBtnText"),
+        rereadVoiceBtn: document.getElementById("rereadVoiceBtn"),
+        openKeyboardModeBtn: document.getElementById("openKeyboardModeBtn"),
+        accuracyBadge: document.getElementById("accuracyBadge"),
+        statTotalWords: document.getElementById("statTotalWords"),
+        statGreenWords: document.getElementById("statGreenWords"),
+        statRedWords: document.getElementById("statRedWords"),
+        recognizedTranscript: document.getElementById("recognizedTranscript"),
+        prevBtn: document.getElementById("prevBtn"),
+        retryBtn: document.getElementById("retryBtn"),
+        nextBtn: document.getElementById("nextBtn"),
+        toastBox: document.getElementById("toastBox")
+      };
+
+      function loadSentences() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) {
+              return parsed.filter(item => item && typeof item.en === "string" && typeof item.zh === "string");
+            }
+          }
+        } catch (e) {
+          console.warn("加载本地句库失败:", e);
+        }
+        return [...DEFAULT_SENTENCES];
+      }
+
+      function saveSentences() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.sentences));
+        } catch (e) {
+          console.warn("保存本地句库失败:", e);
+        }
+        window.dispatchEvent(new CustomEvent("practice:sentences-updated", {
+          detail: { sentences: state.sentences.map(item => ({ en: item.en, zh: item.zh })) }
+        }));
+      }
+
+      function loadSavedIndex() {
+        try {
+          const idx = parseInt(localStorage.getItem(PROGRESS_KEY), 10);
+          return Number.isFinite(idx) && idx >= 0 ? idx : 0;
+        } catch (_) {
+          return 0;
+        }
+      }
+
+      function saveCurrentIndex() {
+        try {
+          localStorage.setItem(PROGRESS_KEY, String(state.currentIndex));
+        } catch (_) {}
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function showToast(msg, type = "info") {
+        const styles = {
+          info: "bg-indigo-50 text-indigo-800 border-indigo-200 dark:bg-indigo-950/70 dark:text-indigo-200 dark:border-indigo-800",
+          success: "bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/70 dark:text-emerald-200 dark:border-emerald-800",
+          error: "bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/70 dark:text-rose-200 dark:border-rose-800"
+        };
+        dom.toastBox.textContent = msg;
+        dom.toastBox.className = `rounded-xl px-4 py-2.5 text-xs sm:text-sm font-medium border block ${styles[type] || styles.info}`;
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          dom.toastBox.classList.add("hidden");
+        }, 4000);
+      }
+
+      /**
+       * 使用 Web Audio API 播放温和的提示音，提醒用户双语播报结束、可以开始录音
+       */
+      function playReadyBeep() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(587.33, ctx.currentTime); // D5
+          osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.14); // A5
+          gain.gain.setValueAtTime(0.08, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.23);
+        } catch (_) {}
+      }
+
+      function checkCompatibility() {
+        const msgs = [];
+        if (!hasTTS) {
+          msgs.push("当前浏览器不支持语音合成朗读（SpeechSynthesis）。");
+        }
+        if (!hasSTT) {
+          msgs.push("当前浏览器不支持麦克风语音识别（SpeechRecognition），可使用右侧“模拟识别测试”体验逐词变绿/变红功能。");
+        }
+        if (window.location.protocol === "file:") {
+          msgs.push("当前通过 file:// 打开：浏览器通常会阻止麦克风语音识别。请用本地服务器打开（Windows：在项目文件夹地址栏输入 cmd，运行 py -m http.server 8000，再访问 http://localhost:8000）。语音朗读也会受系统语音服务影响；若朗读无声，请检查 Windows 输出音量与英语/中文语音包，并点击“测试语音”。");
+        }
+        if (msgs.length > 0) {
+          dom.compatBanner.classList.remove("hidden");
+          dom.compatMessage.innerHTML = msgs.map(m => `<p>• ${escapeHtml(m)}</p>`).join("");
+        }
+      }
+
+      function refreshVoices() {
+        if (!hasTTS) return;
+        try {
+          availableVoices = window.speechSynthesis.getVoices() || [];
+        } catch (_) {
+          availableVoices = [];
+        }
+      }
+
+      function pickVoice(langCode) {
+        if (!availableVoices.length) refreshVoices();
+        if (!availableVoices.length) return null;
+        const lower = langCode.toLowerCase();
+        let v = availableVoices.find(item => item.lang && item.lang.toLowerCase() === lower);
+        if (v) return v;
+        const prefix = lower.split("-")[0];
+        return availableVoices.find(item => item.lang && item.lang.toLowerCase().startsWith(prefix)) || null;
+      }
+
+      function getCurrentSentence() {
+        if (!state.sentences.length) {
+          state.sentences = [...DEFAULT_SENTENCES];
+          state.currentIndex = 0;
+        }
+        if (state.currentIndex < 0 || state.currentIndex >= state.sentences.length) {
+          state.currentIndex = 0;
+        }
+        return state.sentences[state.currentIndex];
+      }
+
+      /**
+       * 将英文句子拆分为独立的单词卡片数据结构，保留原始标点
+       */
+      function buildWordTokens(sentenceEn) {
+        const rawParts = String(sentenceEn || "").trim().split(/\s+/).filter(Boolean);
+        return rawParts.map(raw => {
+          const clean = raw
+            .toLowerCase()
+            .replace(/[^a-z0-9'-]/g, "")
+            .replace(/^'+|'+$/g, "");
+          return {
+            raw,
+            clean,
+            status: "neutral" // 'neutral' | 'green' | 'red'
+          };
+        });
+      }
+
+      /**
+       * 标准化用户朗读出的英文文本为词序列
+       */
+      function normalizeSpokenWords(spokenText) {
+        return String(spokenText || "")
+          .toLowerCase()
+          .replace(/[^a-z0-9'\s-]/g, " ")
+          .split(/\s+/)
+          .map(w => w.replace(/^'+|'+$/g, ""))
+          .filter(Boolean);
+      }
+
+      /**
+       * 核心逐词对齐与评估算法：
+       * 支持实时（interim）与最终（final）两种评估阶段
+       * - isFinal = false（录音进行中）：已读准的词立即变绿；已被跳过（后面词已读出）的未读准词提前标红提示；尚未读到的词保持中性等待。
+       * - isFinal = true（录音结束）：所有匹配成功的词保持绿色，所有未正确字母或漏读的词全部变为珊瑚红色。
+       */
+      function evaluateWordsRealtime(spokenText, isFinal) {
+        const spokenWords = normalizeSpokenWords(spokenText);
+        const tokens = state.wordTokens;
+
+        if (!tokens.length) return;
+
+        // 贪心顺序匹配 + 容错集合辅助（兼顾语序与重读）
+        const matchedIndices = new Set();
+        let searchStart = 0;
+
+        spokenWords.forEach(sWord => {
+          // 优先从当前顺序游标往后找匹配
+          let foundIdx = -1;
+          for (let i = searchStart; i < tokens.length; i++) {
+            if (!matchedIndices.has(i) && tokens[i].clean && tokens[i].clean === sWord) {
+              foundIdx = i;
+              break;
+            }
+          }
+          // 若顺序后面没找到，允许在整句中回溯查找未匹配的同词（应对重复朗读某词）
+          if (foundIdx === -1) {
+            for (let i = 0; i < tokens.length; i++) {
+              if (!matchedIndices.has(i) && tokens[i].clean && tokens[i].clean === sWord) {
+                foundIdx = i;
+                break;
+              }
+            }
+          }
+          if (foundIdx !== -1) {
+            matchedIndices.add(foundIdx);
+            if (foundIdx >= searchStart) {
+              searchStart = foundIdx + 1;
+            }
+          }
+        });
+
+        // 找出目前匹配到的最远单词位置，用于判断录音过程中哪些前置词被跳读/读糊了
+        let maxMatchedIdx = -1;
+        matchedIndices.forEach(idx => {
+          if (idx > maxMatchedIdx) maxMatchedIdx = idx;
+        });
+
+        tokens.forEach((tok, idx) => {
+          if (!tok.clean) {
+            tok.status = "neutral";
+            return;
+          }
+          if (matchedIndices.has(idx)) {
+            tok.status = "green";
+          } else if (isFinal) {
+            tok.status = "red";
+          } else if (maxMatchedIdx > idx) {
+            // 录音中：用户已经读到了后面的词，说明前面的这个词没读清楚或漏读，实时变红提醒
+            tok.status = "red";
+          } else {
+            tok.status = "neutral";
+          }
+        });
+
+        renderWordCards();
+        renderStats(isFinal);
+      }
+
+      /**
+       * 停止所有正在运行的 TTS 与 STT
+       */
+      function stopAllActivity() {
+        repeatLoopActive = false;
+        repeatLoopToken++;
+        state.sessionToken += 1;
+        state.ttsState = "idle";
+
+        if (hasTTS) {
+          try {
+            window.speechSynthesis.cancel();
+          } catch (_) {}
+        }
+
+        if (recognitionInstance) {
+          try {
+            recognitionInstance.abort();
+          } catch (_) {}
+          recognitionInstance = null;
+        }
+        stopRequestedByUser = false;
+
+        if (state.recState === "recording") {
+          state.recState = "idle";
+        }
+        renderAll();
+      }
+
+      /**
+       * Promise 封装 TTS 朗读
+       */
+      function speakText(text, lang, token) {
+        return new Promise((resolve, reject) => {
+          if (!hasTTS) {
+            reject(new Error("当前浏览器没有提供 SpeechSynthesis 语音服务。请使用最新版 Chrome 或 Edge。"));
+            return;
+          }
+          if (!text || !text.trim()) { resolve(); return; }
+          if (token !== state.sessionToken) { reject(new Error("cancelled")); return; }
+
+          const utter = new SpeechSynthesisUtterance(text.trim());
+          utter.lang = lang;
+          utter.rate = state.rate;
+          utter.pitch = 1;
+          const voice = pickVoice(lang);
+          if (voice) utter.voice = voice;
+
+          let settled = false;
+          let started = false;
+          let startTimer = null;
+          let finishTimer = null;
+          const finish = (error) => {
+            if (settled) return;
+            settled = true;
+            if (startTimer) clearTimeout(startTimer);
+            if (finishTimer) clearTimeout(finishTimer);
+            if (error) reject(error);
+            else if (token === state.sessionToken) resolve();
+            else reject(new Error("cancelled"));
+          };
+
+          // 不在每次 speak() 前调用 cancel()，避免 Chrome 吞掉紧随其后的语音。
+          utter.onstart = () => {
+            started = true;
+            if (startTimer) clearTimeout(startTimer);
+          };
+          utter.onend = () => finish();
+          utter.onerror = (event) => {
+            if (token !== state.sessionToken || event.error === "interrupted" || event.error === "canceled") {
+              finish(new Error("cancelled"));
+            } else {
+              finish(new Error(`语音播报失败：${event.error || "浏览器语音服务错误"}。请检查系统语音服务、音量和浏览器语音设置。`));
+            }
+          };
+
+          startTimer = setTimeout(() => {
+            if (!started) finish(new Error(`语音引擎未能启动（${lang}）。请确认 Windows 输出音量正常，并安装对应的英语/中文语音包。`));
+          }, 8000);
+          finishTimer = setTimeout(() => {
+            finish(new Error("语音播放超时，浏览器语音引擎可能已卡住。请刷新页面后重试。"));
+          }, Math.max(15000, text.length * 320 / Math.max(0.6, state.rate) + 10000));
+
+          try {
+            window.speechSynthesis.resume();
+            window.speechSynthesis.speak(utter);
+          } catch (error) {
+            finish(new Error(`无法启动语音播报：${error.message || error}`));
+          }
+        });
+      }
+
+      async function settleSpeechEngine() {
+        if (!hasTTS) return;
+        try { window.speechSynthesis.resume(); } catch (_) {}
+        await new Promise(resolve => window.setTimeout(resolve, 140));
+        refreshVoices();
+      }
+
+      async function testSpeechOutput() {
+        if (!hasTTS) {
+          showToast("浏览器没有提供语音合成功能。请使用最新版 Chrome 或 Edge。", "error");
+          return;
+        }
+        stopAllActivity();
+        const token = ++state.sessionToken;
+        state.sessionToken = token;
+        await settleSpeechEngine();
+        try {
+          await speakText("This is an English voice test.", "en-US", token);
+          await speakText("这是中文语音测试。", "zh-CN", token);
+          showToast("英语和中文语音测试完成。", "success");
+        } catch (error) {
+          if (error.message !== "cancelled") showToast(error.message, "error");
+        } finally {
+          if (token === state.sessionToken) { state.ttsState = "idle"; renderAll(); }
+        }
+      }
+
+      /**
+       * 单独朗读英文、中文或英+中连读
+       */
+      async function playSingleOrPair(mode) {
+        stopAllActivity();
+        const token = ++state.sessionToken;
+        state.sessionToken = token;
+        await settleSpeechEngine();
+        if (token !== state.sessionToken) return;
+        const cur = getCurrentSentence();
+
+        try {
+          if (mode === "en" || mode === "both") {
+            state.ttsState = "speaking-en";
+            renderAll();
+            await speakText(cur.en, state.enAccent, token);
+            if (token !== state.sessionToken) return;
+          }
+          if (mode === "zh" || mode === "both") {
+            state.ttsState = "speaking-zh";
+            renderAll();
+            await speakText(cur.zh, "zh-CN", token);
+            if (token !== state.sessionToken) return;
+          }
+        } catch (err) {
+          if (err.message !== "cancelled") showToast(err.message, "error");
+        } finally {
+          if (token === state.sessionToken) {
+            state.ttsState = "idle";
+            renderAll();
+          }
+        }
+      }
+
+      /**
+       * 完整练习流程：读一遍英语 -> 读一遍中文 -> 提示/高亮大按钮等待手动录音（或自动开启录音）
+       */
+      async function startFullPracticeFlow() {
+        stopAllActivity();
+        resetCurrentEvaluation();
+        const token = ++state.sessionToken;
+        state.sessionToken = token;
+        await settleSpeechEngine();
+        if (token !== state.sessionToken) return;
+        const cur = getCurrentSentence();
+
+        try {
+          // 1. 读一遍英文
+          state.ttsState = "speaking-en";
+          renderAll();
+          await speakText(cur.en, state.enAccent, token);
+          if (token !== state.sessionToken) return;
+
+          // 2. 读一遍中文
+          state.ttsState = "speaking-zh";
+          renderAll();
+          await speakText(cur.zh, "zh-CN", token);
+          if (token !== state.sessionToken) return;
+
+          state.ttsState = "idle";
+
+          if (state.autoRecordAfterFlow) {
+            startRecording();
+          } else {
+            // 播报结束，发出提示音并视觉高亮聚焦中央大按钮，等待用户手动点击开始录音
+            state.recState = "ready-prompt";
+            playReadyBeep();
+            renderAll();
+            dom.mainRecordBtn.focus({ preventScroll: true });
+          }
+        } catch (err) {
+          if (err.message !== "cancelled") showToast(err.message, "error");
+          state.ttsState = "idle";
+          renderAll();
+        }
+      }
+
+      /**
+       * 点击单个英文单词卡片点读发音
+       */
+      async function speakSingleWord(wordText) {
+        if (!hasTTS) {
+          showToast("当前浏览器不支持单词语音点读", "error");
+          return;
+        }
+        if (state.recState === "recording") {
+          showToast("正在录音中，请先结束录音再点读单词", "info");
+          return;
+        }
+        const token = ++state.sessionToken;
+        state.sessionToken = token;
+        try { window.speechSynthesis.cancel(); } catch (_) {}
+        await settleSpeechEngine();
+        if (token !== state.sessionToken) return;
+        state.ttsState = "speaking-word";
+        renderAll();
+        try {
+          const selected = dom.repeatModeSelect ? dom.repeatModeSelect.value : "1";
+          const repeatCount = selected === "until" ? 3 : Math.max(1, Number(selected) || 1);
+          for (let i = 0; i < repeatCount; i++) {
+            if (token !== state.sessionToken) throw new Error("cancelled");
+            await speakText(wordText, state.enAccent, token);
+          }
+        } catch (_) {
+        } finally {
+          if (token === state.sessionToken) {
+            state.ttsState = "idle";
+            renderAll();
+          }
+        }
+      }
+
+      /**
+       * 重置当前句子的绿/红词状态
+       */
+      function resetCurrentEvaluation() {
+        const cur = getCurrentSentence();
+        state.wordTokens = buildWordTokens(cur.en);
+        state.transcript = "";
+        if (dom.letterInput) dom.letterInput.value = "";
+        state.recState = "idle";
+        renderAll();
+      }
+
+      /**
+       * 启动麦克风实时语音识别录音
+       */
+      function startRecording() {
+        if (repeatLoopActive) repeatInputMode = "voice";
+        if (!hasSTT) {
+          showToast("当前浏览器不支持麦克风语音识别，已为你打开文本模拟识别测试。", "error");
+          dom.simPanel.classList.remove("hidden");
+          dom.simInput.focus();
+          return;
+        }
+
+        // 若正在播报 TTS，先停止播报
+        if (state.ttsState !== "idle") {
+          state.sessionToken += 1;
+          state.ttsState = "idle";
+          if (hasTTS) {
+            try { window.speechSynthesis.cancel(); } catch (_) {}
+          }
+        }
+
+        if (recognitionInstance) {
+          try { recognitionInstance.abort(); } catch (_) {}
+          recognitionInstance = null;
+        }
+
+        const cur = getCurrentSentence();
+        state.wordTokens = buildWordTokens(cur.en);
+        state.transcript = "";
+        stopRequestedByUser = false;
+        if (dom.letterInput) dom.letterInput.value = "";
+        state.recState = "recording";
+        renderAll();
+
+        const recognition = new SpeechRecognitionCtor();
+        recognitionInstance = recognition;
+        recognition.lang = state.enAccent;
+        recognition.interimResults = true;
+        recognition.continuous = true;
+        recognition.maxAlternatives = 1;
+
+        let finalChunks = "";
+        let latestInterim = "";
+
+        recognition.onresult = (event) => {
+          if (state.recState !== "recording") return;
+          let interim = "";
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const res = event.results[i];
+            const text = res[0] && res[0].transcript ? res[0].transcript : "";
+            if (res.isFinal) {
+              finalChunks = (finalChunks + " " + text).trim();
+            } else {
+              interim += text;
+            }
+          }
+          latestInterim = interim.trim();
+          const combined = (finalChunks + " " + latestInterim).trim();
+          state.transcript = combined;
+          if (dom.letterInput && document.activeElement !== dom.letterInput) {
+            dom.letterInput.value = combined;
+          }
+          renderCharacterProgress();
+
+          dom.recognizedTranscript.classList.remove("italic", "text-slate-500");
+          dom.recognizedTranscript.textContent = combined || "正在聆听，请大声读出上方英文...";
+
+          // 录音中实时变绿/变红
+          evaluateWordsRealtime(combined, false);
+        };
+
+        recognition.onerror = (event) => {
+          if (event.error === "aborted") return;
+          if (event.error === "no-speech") {
+            showToast("暂未听到声音，请靠近麦克风清晰朗读。", "info");
+            return;
+          }
+          recognitionInstance = null;
+          state.recState = "idle";
+          renderAll();
+
+          if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+            showToast("麦克风权限被拒绝，请在浏览器地址栏允许麦克风访问。", "error");
+          } else if (event.error === "audio-capture") {
+            showToast("未检测到可用麦克风设备。", "error");
+          } else {
+            showToast(`语音识别中断 (${event.error})`, "error");
+          }
+        };
+
+        recognition.onend = () => {
+          // stop() 后浏览器可能还会发送最后一批识别结果；在 onend 中再统一评估。
+          if (recognitionInstance === recognition) recognitionInstance = null;
+          if (state.recState === "recording") {
+            stopRequestedByUser = false;
+            finalizeRecordingEvaluation();
+          }
+        };
+
+        try {
+          recognition.start();
+        } catch (err) {
+          recognitionInstance = null;
+          state.recState = "idle";
+          renderAll();
+          showToast("无法启动录音：" + (err.message || err), "error");
+        }
+      }
+
+      /**
+       * 手动点击停止录音并进行最终逐词绿/红判定
+       */
+      function stopRecordingAndEvaluate() {
+        if (state.recState !== "recording") return;
+        if (recognitionInstance) {
+          stopRequestedByUser = true;
+          try {
+            // 等待 onend，确保最后一段识别结果已写入 transcript。
+            recognitionInstance.stop();
+          } catch (_) {
+            recognitionInstance = null;
+            finalizeRecordingEvaluation();
+          }
+        } else {
+          finalizeRecordingEvaluation();
+        }
+      }
+
+      function normalizeForExactMatch(value) {
+        return String(value || "").toLowerCase()
+          .replace(/[’‘]/g, "'")
+          .replace(/[^a-z0-9']+/g, " ")
+          .trim()
+          .replace(/\s+/g, " ");
+      }
+
+      function currentAttemptIsCorrect(value) {
+        return normalizeForExactMatch(value) === normalizeForExactMatch(getCurrentSentence().en);
+      }
+
+      function stopRepeatLoop(message) {
+        repeatLoopActive = false;
+        repeatLoopToken++;
+        if (dom.repeatStatus) dom.repeatStatus.textContent = message || "重复练习已结束。";
+      }
+
+      async function runRepeatUntilCorrect(token) {
+        if (!repeatLoopActive || token !== repeatLoopToken) return;
+        const sentence = getCurrentSentence().en;
+        try {
+          state.ttsState = "speaking-en";
+          renderAll();
+          await speakText(sentence, state.enAccent, state.sessionToken);
+          if (!repeatLoopActive || token !== repeatLoopToken) return;
+          state.ttsState = "idle";
+          if (dom.repeatStatus) dom.repeatStatus.textContent = "请跟读或切换到键盘输入；完全正确后自动停止循环。";
+          renderAll();
+
+          if (repeatInputMode === "keyboard") {
+            resetCurrentEvaluation();
+            if (dom.repeatStatus) dom.repeatStatus.textContent = "请在键盘输入框输入完整原句，点击完成评估。";
+            dom.letterInput.scrollIntoView({ behavior: "smooth", block: "center" });
+            dom.letterInput.focus();
+          } else {
+            startRecording();
+          }
+        } catch (error) {
+          if (error.message !== "cancelled") showToast(error.message, "error");
+          stopRepeatLoop("重复练习已停止。");
+          state.ttsState = "idle";
+          renderAll();
+        }
+      }
+
+      async function startSentenceRepeat() {
+        if (!hasTTS) {
+          showToast("当前浏览器不支持语音播报。", "error");
+          return;
+        }
+        stopAllActivity();
+        await settleSpeechEngine();
+        const mode = dom.repeatModeSelect.value;
+        if (mode === "until") {
+          repeatLoopActive = true;
+          const token = ++repeatLoopToken;
+          if (dom.repeatStatus) dom.repeatStatus.textContent = "循环模式已开启：播放整句后开始跟读，完全正确后自动停止。";
+          await runRepeatUntilCorrect(token);
+          return;
+        }
+
+        repeatLoopActive = false;
+        repeatLoopToken++;
+        const count = Math.max(1, Number(mode) || 1);
+        const token = ++state.sessionToken;
+        state.sessionToken = token;
+        if (dom.repeatStatus) dom.repeatStatus.textContent = `正在播放整句：第 1 / ${count} 遍`;
+        try {
+          for (let i = 0; i < count; i++) {
+            if (token !== state.sessionToken) throw new Error("cancelled");
+            if (dom.repeatStatus) dom.repeatStatus.textContent = `正在播放整句：第 ${i + 1} / ${count} 遍`;
+            state.ttsState = "speaking-en";
+            renderAll();
+            await speakText(getCurrentSentence().en, state.enAccent, token);
+          }
+          if (token === state.sessionToken) {
+            state.ttsState = "idle";
+            if (dom.repeatStatus) dom.repeatStatus.textContent = `整句已播放 ${count} 遍。点击开始进行跟读。`;
+            renderAll();
+          }
+        } catch (error) {
+          if (error.message !== "cancelled") showToast(error.message, "error");
+          state.ttsState = "idle";
+          renderAll();
+        }
+      }
+
+      async function handleRepeatAttempt(finalText) {
+        if (!repeatLoopActive) return;
+        if (currentAttemptIsCorrect(finalText)) {
+          stopRepeatLoop("🎉 完全正确！循环播放已自动结束。");
+          showToast("完全正确！已停止重复播放。", "success");
+          return;
+        }
+        if (dom.repeatStatus) dom.repeatStatus.textContent = "还没有完全正确，准备再次播放整句……";
+        const token = repeatLoopToken;
+        window.setTimeout(() => {
+          if (repeatLoopActive && token === repeatLoopToken) runRepeatUntilCorrect(token);
+        }, 900);
+      }
+
+      function finalizeRecordingEvaluation() {
+        state.recState = "evaluated";
+        const finalText = state.transcript.trim();
+
+        if (!finalText) {
+          dom.recognizedTranscript.classList.add("italic", "text-slate-500");
+          dom.recognizedTranscript.textContent = "未识别到有效语音，所有未读单词已标红，请点击“再练一次”重新跟读。";
+        } else {
+          dom.recognizedTranscript.classList.remove("italic", "text-slate-500");
+          dom.recognizedTranscript.textContent = finalText;
+        }
+
+        // 最终评估：未匹配单词全部标红
+        evaluateWordsRealtime(finalText, true);
+        renderAll();
+        if (repeatLoopActive) handleRepeatAttempt(finalText);
+      }
+
+      /**
+       * 切换录音开关（点击超大主按钮或按 Space 键）
+       */
+      function toggleRecordingAction() {
+        if (state.recState === "recording") {
+          stopRecordingAndEvaluate();
+        } else {
+          startRecording();
+        }
+      }
+
+      /**
+       * 重读：丢弃上一轮识别结果，清空颜色，再开启新一轮语音输入。
+       */
+      function rereadVoiceInput() {
+        if (recognitionInstance) {
+          try { recognitionInstance.abort(); } catch (_) {}
+          recognitionInstance = null;
+        }
+        stopRequestedByUser = false;
+        resetCurrentEvaluation();
+        dom.recognizedTranscript.classList.add("italic", "text-slate-500");
+        dom.recognizedTranscript.textContent = "已清空上一轮识别结果，点击“开始”重新跟读。";
+        showToast("上一轮语音和错误标记已清空。点击“开始”即可重新录音。", "info");
+      }
+
+      /**
+       * 渲染独立英文单词卡片（绿/红/中性状态）
+       */
+      function renderWordCards() {
+        if (!state.wordTokens.length) {
+          state.wordTokens = buildWordTokens(getCurrentSentence().en);
+        }
+
+        dom.wordCardsContainer.innerHTML = state.wordTokens
+          .map((tok, idx) => {
+            const safeWord = escapeHtml(tok.raw);
+            return `<button type="button" data-word-idx="${idx}"
+              title="点击单独听 “${safeWord}” 的发音"
+              class="inline-flex items-center px-1 py-1 rounded-lg text-xl sm:text-2xl font-bold text-slate-900 dark:text-slate-100 hover:bg-indigo-100 dark:hover:bg-slate-700 transition cursor-pointer select-none">
+              <span>${safeWord}</span>
+            </button>`;
+          })
+          .join("");
+
+        dom.wordCardsContainer.querySelectorAll("button[data-word-idx]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.getAttribute("data-word-idx"));
+            const tokenObj = state.wordTokens[idx];
+            if (tokenObj) {
+              const speakable = tokenObj.raw.replace(/^[^a-zA-Z0-9]+|[^a-zA-Z0-9]+$/g, "") || tokenObj.raw;
+              speakSingleWord(speakable);
+            }
+          });
+        });
+      }
+
+      /**
+       * 按字符顺序比较目标句子与用户输入。
+       * 空格和标点只负责显示，不参与字母位置比较，避免识别标点差异造成后续字母错位。
+       */
+      function renderCharacterProgress() {
+        if (!dom.letterInputDisplay) return;
+
+        const target = getCurrentSentence().en || "";
+        const entered = state.transcript || "";
+
+        // 仅比较字母、数字和撇号；忽略空格及标点差异，避免语音识别标点影响字母对齐。
+        const targetChars = Array.from(target).filter(ch => /[a-z0-9']/i.test(ch));
+        const enteredChars = Array.from(entered).filter(ch => /[a-z0-9']/i.test(ch));
+
+        if (!enteredChars.length) {
+          dom.letterInputDisplay.innerHTML = Array.from(target).map(ch => {
+            if (ch === " ") return '<span class="text-slate-400">&nbsp;</span>';
+            if (ch === "\n") return '<br>';
+            return `<span class="text-slate-400">${escapeHtml(ch)}</span>`;
+          }).join("");
+          return;
+        }
+
+        let letterIndex = 0;
+        const rendered = Array.from(target).map(ch => {
+          if (/[a-z0-9']/i.test(ch)) {
+            const typed = enteredChars[letterIndex];
+            const expected = ch.toLowerCase();
+            const actual = typed ? typed.toLowerCase() : null;
+            let cls = "text-slate-400 dark:text-slate-500";
+            let title = "尚未输入";
+
+            if (typed !== undefined) {
+              if (actual === expected) {
+                cls = "text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 rounded px-0.5";
+                title = "正确";
+              } else {
+                cls = "text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 rounded px-0.5 underline decoration-2";
+                title = `错误：你输入的是 ${typed}`;
+              }
+            }
+
+            letterIndex += 1;
+            return `<span class="${cls}" title="${title}">${escapeHtml(ch)}</span>`;
+          }
+
+          if (ch === " ") return '<span class="text-slate-400">&nbsp;</span>';
+          if (ch === "\n") return '<br>';
+          return `<span class="text-slate-500 dark:text-slate-400">${escapeHtml(ch)}</span>`;
+        }).join("");
+
+        const extraCount = Math.max(0, enteredChars.length - targetChars.length);
+        dom.letterInputDisplay.innerHTML = rendered +
+          (extraCount ? `<span class="ml-2 text-xs text-rose-600 dark:text-rose-400">（多输入 ${extraCount} 个字母）</span>` : "");
+      }
+
+      /**
+       * 渲染统计面板（总词数、绿词数、红词数、准确率）
+       */
+      function renderStats(isFinal) {
+        const validWords = state.wordTokens.filter(t => Boolean(t.clean));
+        const total = validWords.length;
+        const greenCount = validWords.filter(t => t.status === "green").length;
+        const redCount = validWords.filter(t => t.status === "red").length;
+
+        dom.statTotalWords.textContent = String(total);
+        dom.statGreenWords.textContent = String(greenCount);
+        dom.statRedWords.textContent = String(redCount);
+
+        if (state.recState === "idle" || state.recState === "ready-prompt") {
+          dom.accuracyBadge.textContent = "等待跟读";
+          dom.accuracyBadge.className = "text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300";
+          return;
+        }
+
+        const pct = total > 0 ? Math.round((greenCount / total) * 100) : 0;
+        if (!isFinal && state.recState === "recording") {
+          dom.accuracyBadge.textContent = `实时识别中 · 已清晰读出 ${greenCount}/${total} 词 (${pct}%)`;
+          dom.accuracyBadge.className = "text-xs font-bold px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 dark:bg-indigo-950 dark:text-indigo-200";
+          return;
+        }
+
+        if (pct >= 85) {
+          dom.accuracyBadge.textContent = `准确率 ${pct}% · 发音非常清晰！`;
+          dom.accuracyBadge.className = "text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200";
+        } else if (pct >= 50) {
+          dom.accuracyBadge.textContent = `准确率 ${pct}% · 点击红色单词可单独重听练习`;
+          dom.accuracyBadge.className = "text-xs font-bold px-3 py-1 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-200";
+        } else {
+          dom.accuracyBadge.textContent = `准确率 ${pct}% · 建议先听慢速示范再跟读`;
+          dom.accuracyBadge.className = "text-xs font-bold px-3 py-1 rounded-full bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200";
+        }
+      }
+
+      /**
+       * 渲染中央超大录音主按钮的视觉状态
+       */
+      function renderRecordMainButton() {
+        const isRecording = state.recState === "recording";
+        const isReadyPrompt = state.recState === "ready-prompt";
+
+        if (isRecording) {
+          // 红色脉冲呼吸录音态
+          dom.mainRecordBtn.className =
+            "px-8 py-3.5 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-[0.985] text-white font-bold text-base shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer select-none";
+          if (dom.recordBtnPulseRing) dom.recordBtnPulseRing.className =
+            "pointer-events-none absolute -inset-1.5 rounded-3xl bg-rose-500/40 animate-ring-red block";
+          dom.micIconSvg.classList.add("hidden");
+          dom.waveBarsWrap.classList.remove("hidden");
+          dom.waveBarsWrap.classList.add("flex");
+          dom.mainRecordBtnText.textContent = "结束并评估";
+
+          dom.recordGuideBadge.className =
+            "inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-200";
+          dom.recordGuideDot.className = "w-2.5 h-2.5 rounded-full bg-rose-600 animate-ping";
+          dom.recordGuideText.textContent = "麦克风已开启，请大声读出上方英文（说完点击按钮停止）";
+        } else if (isReadyPrompt) {
+          // 双语播报刚结束的高亮准备态
+          dom.mainRecordBtn.className =
+            "px-8 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.985] text-white font-bold text-base shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer select-none";
+          if (dom.recordBtnPulseRing) dom.recordBtnPulseRing.className =
+            "pointer-events-none absolute -inset-1.5 rounded-3xl bg-emerald-400/45 animate-ring-ready block";
+          dom.micIconSvg.classList.remove("hidden");
+          dom.waveBarsWrap.classList.add("hidden");
+          dom.waveBarsWrap.classList.remove("flex");
+          dom.mainRecordBtnText.textContent = "开始";
+
+          dom.recordGuideBadge.className =
+            "inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200";
+          dom.recordGuideDot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500";
+          dom.recordGuideText.textContent = "双语示范已播完，深吸一口气，点击下方绿色大按钮开始录音！";
+        } else {
+          // 默认待机态
+          dom.mainRecordBtn.className =
+            "px-8 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.985] text-white font-bold text-base shadow-md flex items-center justify-center gap-2 transition-all cursor-pointer select-none";
+          if (dom.recordBtnPulseRing) dom.recordBtnPulseRing.className = "hidden";
+          dom.micIconSvg.classList.remove("hidden");
+          dom.waveBarsWrap.classList.add("hidden");
+          dom.waveBarsWrap.classList.remove("flex");
+          dom.mainRecordBtnText.textContent = "开始";
+
+          dom.recordGuideBadge.className =
+            "inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300";
+          dom.recordGuideDot.className = "w-2 h-2 rounded-full bg-emerald-500";
+          dom.recordGuideText.textContent = "点击“开始”朗读；再次点击结束并评估";
+        }
+      }
+
+      /**
+       * 全局界面渲染同步
+       */
+      function renderAll() {
+        const cur = getCurrentSentence();
+        const total = state.sentences.length;
+
+        dom.sentenceCounter.textContent = `${state.currentIndex + 1} / ${total}`;
+        dom.displayZh.textContent = cur.zh;
+
+        // 播报状态指示
+        const isSpeaking = state.ttsState !== "idle";
+        dom.stopSpeechBtn.classList.toggle("hidden", !isSpeaking);
+        dom.ttsPhaseTag.classList.toggle("hidden", !isSpeaking);
+        if (state.ttsState === "speaking-en") dom.ttsPhaseTag.textContent = "🔊 正在读英文...";
+        if (state.ttsState === "speaking-zh") dom.ttsPhaseTag.textContent = "🇨🇳 正在读中文...";
+        if (state.ttsState === "speaking-word") dom.ttsPhaseTag.textContent = "🔈 单词发音示范...";
+
+        // 播报后录音模式切换开关
+        dom.autoRecordModeBtn.setAttribute("aria-pressed", String(state.autoRecordAfterFlow));
+        dom.autoRecordLabel.textContent = state.autoRecordAfterFlow ? "自动开始录音" : "手动按键录音";
+        dom.autoRecordDot.className = state.autoRecordAfterFlow
+          ? "w-2.5 h-2.5 rounded-full bg-emerald-500"
+          : "w-2.5 h-2.5 rounded-full bg-indigo-500";
+
+        // 渲染句库胶囊
+        dom.presetChips.innerHTML = state.sentences
+          .map((item, idx) => {
+            const active = idx === state.currentIndex;
+            const cls = active
+              ? "px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shrink-0 cursor-pointer shadow-sm"
+              : "px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 shrink-0 cursor-pointer transition";
+            const preview = item.en.length > 24 ? item.en.slice(0, 24) + "..." : item.en;
+            return `<button type="button" data-chip-idx="${idx}" class="${cls}">#${idx + 1} ${escapeHtml(preview)}</button>`;
+          })
+          .join("");
+
+        dom.presetChips.querySelectorAll("button[data-chip-idx]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const idx = Number(btn.getAttribute("data-chip-idx"));
+            switchSentence(idx);
+          });
+        });
+
+        renderWordCards();
+        renderCharacterProgress();
+        renderRecordMainButton();
+        renderStats(state.recState === "evaluated");
+      }
+
+      function switchSentence(index) {
+        stopAllActivity();
+        const total = state.sentences.length;
+        state.currentIndex = ((index % total) + total) % total;
+        saveCurrentIndex();
+        const cur = getCurrentSentence();
+        state.wordTokens = buildWordTokens(cur.en);
+        state.transcript = "";
+        state.recState = "idle";
+        dom.recognizedTranscript.classList.add("italic", "text-slate-500");
+        dom.recognizedTranscript.textContent = "尚未开始录音，点击上方绿色大按钮即可开始...";
+        dom.simInput.value = "";
+        if (dom.letterInput) dom.letterInput.value = "";
+        renderCharacterProgress();
+        syncEditorFields();
+        renderAll();
+      }
+
+      function syncEditorFields() {
+        const cur = getCurrentSentence();
+        dom.editEnInput.value = cur.en;
+        dom.editZhInput.value = cur.zh;
+      }
+
+      function bindEvents() {
+        if (hasTTS && typeof window.speechSynthesis.onvoiceschanged !== "undefined") {
+          window.speechSynthesis.onvoiceschanged = refreshVoices;
+        }
+
+        dom.enAccentSelect.addEventListener("change", e => {
+          state.enAccent = e.target.value;
+        });
+
+        dom.rateSelect.addEventListener("change", e => {
+          state.rate = parseFloat(e.target.value) || 1.0;
+        });
+
+        dom.autoRecordModeBtn.addEventListener("click", () => {
+          state.autoRecordAfterFlow = !state.autoRecordAfterFlow;
+          renderAll();
+          showToast(
+            state.autoRecordAfterFlow
+              ? "已切换：完整流程播完英中后将自动开启录音"
+              : "已切换：播完英中后高亮提示，等你手动按大按钮再录音",
+            "info"
+          );
+        });
+
+        // 双语播报按钮
+        dom.fullFlowBtn.addEventListener("click", () => startFullPracticeFlow());
+        dom.playEnBtn.addEventListener("click", () => playSingleOrPair("en"));
+        dom.playZhBtn.addEventListener("click", () => playSingleOrPair("zh"));
+        dom.playBothBtn.addEventListener("click", () => playSingleOrPair("both"));
+        dom.stopSpeechBtn.addEventListener("click", () => stopAllActivity());
+        dom.voiceTestBtn.addEventListener("click", () => testSpeechOutput());
+
+        // 中央超大主录音按钮
+        dom.mainRecordBtn.addEventListener("click", () => toggleRecordingAction());
+
+        // 只保留重读按钮；主按钮负责开始/结束切换。
+        dom.rereadVoiceBtn.addEventListener("click", () => rereadVoiceInput());
+        dom.repeatSentenceBtn.addEventListener("click", () => startSentenceRepeat());
+
+        // 键盘空格键快捷键触发开始/停止录音（避免在输入框内误触发）
+        document.addEventListener("keydown", e => {
+          if (e.code !== "Space") return;
+          const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : "";
+          if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+          e.preventDefault();
+          toggleRecordingAction();
+        });
+
+        // 导航与重练按钮
+        dom.prevBtn.addEventListener("click", () => switchSentence(state.currentIndex - 1));
+        dom.nextBtn.addEventListener("click", () => switchSentence(state.currentIndex + 1));
+        dom.retryBtn.addEventListener("click", () => {
+          stopAllActivity();
+          resetCurrentEvaluation();
+          dom.recognizedTranscript.classList.add("italic", "text-slate-500");
+          dom.recognizedTranscript.textContent = "已清空上一轮结果，点击“开始”重新跟读...";
+          showToast("已重置评估状态，随时可以重新开始录音", "info");
+        });
+
+        // 模拟测试面板交互
+        const openSimPanel = () => {
+          dom.simPanel.classList.remove("hidden");
+          dom.simInput.focus();
+        };
+        dom.toggleSimBtn.addEventListener("click", () => {
+          dom.simPanel.classList.toggle("hidden");
+        });
+        dom.openSimFromBannerBtn.addEventListener("click", openSimPanel);
+
+        // 键盘输入模式：不申请麦克风权限，直接使用文本匹配算法评估。
+        dom.openKeyboardModeBtn.addEventListener("click", () => {
+          repeatInputMode = "keyboard";
+          if (repeatLoopActive && dom.repeatStatus) {
+            dom.repeatStatus.textContent = "键盘循环模式：输入完整原句并点击完成评估，正确后自动停止。";
+          }
+          if (state.recState === "recording" && recognitionInstance) {
+            if (repeatLoopActive) {
+              try { recognitionInstance.abort(); } catch (_) {}
+              recognitionInstance = null;
+              state.recState = "idle";
+              state.transcript = "";
+              renderAll();
+            } else {
+              stopRecordingAndEvaluate();
+            }
+          }
+          dom.letterInput.scrollIntoView({ behavior: "smooth", block: "center" });
+          window.setTimeout(() => dom.letterInput.focus(), 350);
+        });
+
+        dom.fillPartialSimBtn.addEventListener("click", () => {
+          const words = getCurrentSentence().en.split(/\s+/);
+          // 故意漏掉中间1~2个词，直观演示绿词与红词对比
+          const partial = words.filter((_, i) => i !== 1 && i !== Math.floor(words.length / 2)).join(" ");
+          dom.simInput.value = partial;
+          state.transcript = partial;
+          state.recState = "recording";
+          dom.recognizedTranscript.classList.remove("italic", "text-slate-500");
+          dom.recognizedTranscript.textContent = partial;
+          evaluateWordsRealtime(partial, false);
+          renderRecordMainButton();
+        });
+
+        // 主界面逐字母键盘输入：与麦克风识别共用同一套字符对照显示。
+        dom.letterInput.addEventListener("input", e => {
+          if (repeatLoopActive) repeatInputMode = "keyboard";
+          const val = e.target.value;
+          state.transcript = val;
+          state.recState = "recording";
+          dom.recognizedTranscript.classList.remove("italic", "text-slate-500");
+          dom.recognizedTranscript.textContent = val || "正在输入英文...";
+          renderCharacterProgress();
+          evaluateWordsRealtime(val, false);
+          renderRecordMainButton();
+        });
+
+        dom.finishLetterInputBtn.addEventListener("click", () => {
+          state.transcript = dom.letterInput.value.trim();
+          finalizeRecordingEvaluation();
+          renderCharacterProgress();
+          showToast("逐字母评估完成！绿色为正确字母，红色为错误字母。", "success");
+        });
+
+        dom.simInput.addEventListener("input", e => {
+          if (repeatLoopActive) repeatInputMode = "keyboard";
+          const val = e.target.value;
+          state.transcript = val;
+          if (dom.letterInput && document.activeElement !== dom.letterInput) dom.letterInput.value = val;
+          state.recState = "recording";
+          dom.recognizedTranscript.classList.remove("italic", "text-slate-500");
+          dom.recognizedTranscript.textContent = val || "正在输入英文...";
+          renderCharacterProgress();
+          evaluateWordsRealtime(val, false);
+          renderRecordMainButton();
+        });
+
+        dom.applySimFinalBtn.addEventListener("click", () => {
+          state.transcript = dom.simInput.value.trim();
+          finalizeRecordingEvaluation();
+          showToast("已完成键盘评估！绿色为清晰匹配词，红色为漏读或未识别词。", "success");
+        });
+
+        // 自定义句子与批量导入抽屉
+        dom.toggleEditorBtn.addEventListener("click", () => {
+          const isHidden = dom.editorPanel.classList.contains("hidden");
+          dom.editorPanel.classList.toggle("hidden", !isHidden);
+          dom.toggleEditorText.textContent = isHidden ? "收起句子管理" : "➕ 添加 / 批量导入句子";
+          if (isHidden) syncEditorFields();
+        });
+
+        dom.saveCurrentEditBtn.addEventListener("click", () => {
+          const enVal = dom.editEnInput.value.trim();
+          const zhVal = dom.editZhInput.value.trim();
+          if (!enVal || !zhVal) {
+            showToast("请同时填写英文句子和中文释义。", "error");
+            return;
+          }
+          stopAllActivity();
+          state.sentences[state.currentIndex] = { en: enVal, zh: zhVal };
+          saveSentences();
+          switchSentence(state.currentIndex);
+          showToast("已更新当前句子！", "success");
+        });
+
+        dom.addNewPairBtn.addEventListener("click", () => {
+          const enVal = dom.editEnInput.value.trim();
+          const zhVal = dom.editZhInput.value.trim();
+          if (!enVal || !zhVal) {
+            showToast("请先输入新的英文句子和中文释义。", "error");
+            return;
+          }
+          stopAllActivity();
+          const insertIdx = state.currentIndex + 1;
+          state.sentences.splice(insertIdx, 0, { en: enVal, zh: zhVal });
+          saveSentences();
+          switchSentence(insertIdx);
+          showToast("已新增句子并切换到该句！", "success");
+        });
+
+        dom.deleteCurrentBtn.addEventListener("click", () => {
+          if (state.sentences.length <= 1) {
+            showToast("至少需要保留 1 句练习内容。", "error");
+            return;
+          }
+          stopAllActivity();
+          state.sentences.splice(state.currentIndex, 1);
+          saveSentences();
+          switchSentence(Math.min(state.currentIndex, state.sentences.length - 1));
+          showToast("已删除当前句子。", "info");
+        });
+
+        dom.resetPresetsBtn.addEventListener("click", () => {
+          stopAllActivity();
+          state.sentences = [...DEFAULT_SENTENCES];
+          saveSentences();
+          switchSentence(0);
+          showToast("已恢复默认 10 组精选口语句库。", "success");
+        });
+
+        dom.batchImportBtn.addEventListener("click", () => {
+          const raw = dom.batchImportInput.value.trim();
+          if (!raw) {
+            showToast("请先在文本框中粘贴要批量导入的双语句子。", "error");
+            return;
+          }
+          const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+          const imported = [];
+          lines.forEach(line => {
+            const parts = line.includes("|") ? line.split("|") : line.split("\t");
+            if (parts.length >= 2) {
+              const en = parts[0].trim();
+              const zh = parts.slice(1).join(" ").trim();
+              if (en && zh) imported.push({ en, zh });
+            }
+          });
+          if (!imported.length) {
+            showToast("未解析到有效格式，请使用“英文 | 中文”格式，每行一句。", "error");
+            return;
+          }
+          state.sentences.push(...imported);
+          saveSentences();
+          dom.batchImportInput.value = "";
+          switchSentence(state.sentences.length - imported.length);
+          showToast(`成功批量导入 ${imported.length} 组双语句子！`, "success");
+        });
+      }
+
+      window.addEventListener("repository:load-sentences", event => {
+        const incoming = event.detail && event.detail.sentences;
+        if (!Array.isArray(incoming) || !incoming.length) return;
+        stopAllActivity();
+        state.sentences = incoming
+          .filter(item => item && typeof item.en === "string" && typeof item.zh === "string")
+          .map(item => ({ en: item.en.trim(), zh: item.zh.trim() }))
+          .filter(item => item.en && item.zh);
+        if (!state.sentences.length) return;
+        state.currentIndex = 0;
+        saveSentences();
+        state.wordTokens = buildWordTokens(getCurrentSentence().en);
+        state.transcript = "";
+        state.recState = "idle";
+        if (dom.letterInput) dom.letterInput.value = "";
+        if (dom.simInput) dom.simInput.value = "";
+        dom.recognizedTranscript.textContent = "已切换课程，准备开始练习...";
+        dom.recognizedTranscript.classList.add("italic", "text-slate-500");
+        syncEditorFields();
+        renderAll();
+      });
+
+      function init() {
+        checkCompatibility();
+        refreshVoices();
+        const cur = getCurrentSentence();
+        state.wordTokens = buildWordTokens(cur.en);
+        syncEditorFields();
+        bindEvents();
+        renderAll();
+      }
+
+      init();
+    })();
+  </script>
+
+<script>
+(function () {
+  "use strict";
+  const DB_NAME = "english_learning_repository";
+  const DB_VERSION = 1;
+  const STORE = "repository";
+  const KEY = "main";
+  const LEGACY_KEY = "bilingual_word_eval_sentences_v2";
+  let db = null;
+  let repo = { version: 1, updatedAt: null, lessons: [] };
+  let activeLessonId = null;
+
+  const $ = id => document.getElementById(id);
+  const status = (message, error = false) => {
+    $("repoStatus").textContent = message;
+    $("repoStatus").className = "text-xs px-2.5 py-1 rounded-full " +
+      (error ? "bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-300" :
+       "bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300");
+  };
+  const syncMessage = (message, error = false) => {
+    $("ghSyncMessage").textContent = message;
+    $("ghSyncMessage").className = "text-xs " + (error ? "text-rose-600" : "text-slate-500");
+  };
+  const uid = () => "lesson-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+  const activeLesson = () => repo.lessons.find(x => x.id === activeLessonId) || null;
+
+  function openDB() {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open(DB_NAME, DB_VERSION);
+      request.onupgradeneeded = () => {
+        const database = request.result;
+        if (!database.objectStoreNames.contains(STORE)) database.createObjectStore(STORE);
+      };
+      request.onsuccess = () => { db = request.result; resolve(db); };
+      request.onerror = () => reject(request.error);
+    });
+  }
+  function dbGet() {
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE, "readonly");
+      const req = tx.objectStore(STORE).get(KEY);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
+    });
+  }
+  function dbPut(value) {
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE, "readwrite");
+      tx.objectStore(STORE).put(value, KEY);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  }
+  function normalizeRepo(value) {
+    const lessons = Array.isArray(value && value.lessons) ? value.lessons : [];
+    return {
+      version: 1,
+      updatedAt: value && value.updatedAt || new Date().toISOString(),
+      lessons: lessons.map((lesson, index) => ({
+        id: String(lesson.id || uid()),
+        name: String(lesson.name || `Lesson ${index + 1}`),
+        sentences: Array.isArray(lesson.sentences) ? lesson.sentences
+          .filter(x => x && typeof x.en === "string" && typeof x.zh === "string")
+          .map(x => ({ en: x.en.trim(), zh: x.zh.trim() }))
+          .filter(x => x.en && x.zh) : []
+      }))
+    };
+  }
+  async function saveRepo() {
+    repo.updatedAt = new Date().toISOString();
+    await dbPut(repo);
+    renderLessonSelect();
+    status(`本地已保存 · ${repo.lessons.length} 个课程`);
+  }
+  function renderLessonSelect() {
+    const select = $("repoLessonSelect");
+    select.innerHTML = "";
+    repo.lessons.forEach(lesson => {
+      const option = document.createElement("option");
+      option.value = lesson.id;
+      option.textContent = `${lesson.name}（${lesson.sentences.length} 句）`;
+      select.appendChild(option);
+    });
+    if (activeLessonId && repo.lessons.some(x => x.id === activeLessonId)) {
+      select.value = activeLessonId;
+    } else if (repo.lessons.length) {
+      activeLessonId = repo.lessons[0].id;
+      select.value = activeLessonId;
+    }
+  }
+  function activateLesson(id) {
+    const lesson = repo.lessons.find(x => x.id === id);
+    if (!lesson) return;
+    activeLessonId = id;
+    renderLessonSelect();
+    window.dispatchEvent(new CustomEvent("repository:load-sentences", {
+      detail: { sentences: lesson.sentences }
+    }));
+    status(`当前课程：${lesson.name}`);
+  }
+  function escapeText(s) { return String(s || "").trim(); }
+
+  async function parseImport(file) {
+    const ext = file.name.toLowerCase().split(".").pop();
+    let rows = [];
+    if (["xlsx", "xls"].includes(ext)) {
+      if (!window.XLSX) throw new Error("Excel 解析库未加载，请检查网络后刷新页面。");
+      const data = await file.arrayBuffer();
+      const workbook = XLSX.read(data, { type: "array" });
+      workbook.SheetNames.forEach(sheetName => {
+        const sheet = workbook.Sheets[sheetName];
+        const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: "" });
+        matrix.forEach((row, index) => {
+          if (index === 0 && row.some(cell => /lesson|english|chinese|英文|中文/i.test(String(cell)))) return;
+          if (row.length >= 2) rows.push({ lesson: row.length >= 3 ? row[0] : "", en: row.length >= 3 ? row[1] : row[0], zh: row.length >= 3 ? row[2] : row[1] });
+        });
+      });
+    } else {
+      const text = await file.text();
+      const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+      lines.forEach((line, index) => {
+        if (index === 0 && /lesson.*(english|英文)/i.test(line)) return;
+        let parts;
+        if (line.includes("\t")) parts = line.split("\t");
+        else if (line.includes("|")) parts = line.split("|");
+        else if (ext === "csv") parts = parseCSVLine(line);
+        else parts = line.split(/\s*[,，]\s*/, 2);
+        if (parts.length >= 2) {
+          rows.push({ lesson: parts.length >= 3 ? parts[0] : "", en: parts.length >= 3 ? parts[1] : parts[0], zh: parts.length >= 3 ? parts.slice(2).join(" ") : parts[1] });
+        }
+      });
+    }
+    return rows.map(row => ({
+      lesson: escapeText(row.lesson),
+      en: escapeText(row.en),
+      zh: escapeText(row.zh)
+    })).filter(row => row.en && row.zh);
+  }
+  function parseCSVLine(line) {
+    const result = [];
+    let value = "", quoted = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"' && line[i + 1] === '"' && quoted) { value += '"'; i++; }
+      else if (ch === '"') quoted = !quoted;
+      else if (ch === "," && !quoted) { result.push(value); value = ""; }
+      else value += ch;
+    }
+    result.push(value);
+    return result;
+  }
+  async function importFile(file, preferredLessonName = "") {
+    const rows = await parseImport(file);
+    if (!rows.length) throw new Error("没有识别到有效数据。请检查是否包含 English 和 Chinese 两列。");
+    const defaultLesson = preferredLessonName || (activeLesson() ? activeLesson().name : "Lesson 1");
+    const grouped = new Map();
+    rows.forEach(row => {
+      const name = row.lesson || defaultLesson;
+      if (!grouped.has(name)) grouped.set(name, []);
+      grouped.get(name).push({ en: row.en, zh: row.zh });
+    });
+    for (const [name, sentences] of grouped.entries()) {
+      let lesson = repo.lessons.find(x => x.name.toLowerCase() === name.toLowerCase());
+      if (!lesson) {
+        lesson = { id: uid(), name, sentences: [] };
+        repo.lessons.push(lesson);
+      }
+      lesson.sentences.push(...sentences);
+    }
+    await saveRepo();
+    const firstName = grouped.keys().next().value;
+    const firstLesson = repo.lessons.find(x => x.name === firstName);
+    if (firstLesson) activateLesson(firstLesson.id);
+    alert(`导入完成：${rows.length} 条句子，归入 ${grouped.size} 个课程。`);
+  }
+  let repoBrowserPath = "";
+
+  function openRepoBrowser() {
+    const c = githubConfig();
+    if (!c.owner || !c.repo || !c.token) {
+      alert("请先在 GitHub 云端同步设置中填写用户名、仓库名和 Token，并点击保存仓库设置。");
+      return;
+    }
+    repoBrowserPath = "";
+    $("repoBrowserModal").classList.remove("hidden");
+    $("repoBrowserModal").classList.add("flex");
+    loadRepoBrowserPath("");
+  }
+
+  function repoContentsUrl(path) {
+    const c = githubConfig();
+    const encodedPath = path ? "/" + path.split("/").map(encodeURIComponent).join("/") : "";
+    return `https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents${encodedPath}?ref=${encodeURIComponent(c.branch)}`;
+  }
+
+  function showRepoLessonChoices(sourceRepo, sourceName) {
+    const normalized = normalizeRepo(sourceRepo);
+    if (!normalized.lessons.length) throw new Error("这个 JSON 文件中没有可导入的课程。");
+    $("repoBrowserPath").textContent = `${sourceName} · 请选择要导入的课程`;
+    $("repoBrowserList").innerHTML = normalized.lessons.map((lesson, index) => `
+      <button type="button" data-source-lesson="${index}" class="w-full text-left p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-indigo-50 dark:hover:bg-slate-800 flex items-center justify-between gap-3">
+        <span><span class="font-semibold text-sm">📘 ${escapeHtml(lesson.name)}</span><span class="block text-xs text-slate-500 mt-1">${lesson.sentences.length} 句</span></span>
+        <span class="text-xs text-indigo-600">导入这门课程 →</span>
+      </button>`).join("");
+    $("repoBrowserList").querySelectorAll("button[data-source-lesson]").forEach(button => {
+      button.addEventListener("click", async () => {
+        const selected = normalized.lessons[Number(button.getAttribute("data-source-lesson"))];
+        if (!selected) return;
+        let newName = selected.name;
+        if (repo.lessons.some(x => x.name.toLowerCase() === newName.toLowerCase())) {
+          newName = `${selected.name}（导入副本）`;
+          let suffix = 2;
+          while (repo.lessons.some(x => x.name.toLowerCase() === newName.toLowerCase())) {
+            newName = `${selected.name}（导入副本 ${suffix++}）`;
+          }
+        }
+        const lesson = { id: uid(), name: newName, sentences: selected.sentences.map(x => ({ en: x.en, zh: x.zh })) };
+        repo.lessons.push(lesson);
+        await saveRepo();
+        activateLesson(lesson.id);
+        $("repoBrowserModal").classList.add("hidden");
+        $("repoBrowserModal").classList.remove("flex");
+        syncMessage(`已从 ${sourceName} 导入课程：${newName}`);
+      });
+    });
+  }
+
+  async function loadRepoBrowserPath(path) {
+    const c = githubConfig();
+    repoBrowserPath = path;
+    $("repoBrowserPath").textContent = path ? "/" + path : "仓库根目录";
+    $("repoBrowserList").innerHTML = '<p class="text-sm text-slate-500">正在读取仓库文件...</p>';
+    try {
+      const items = await githubRequest("GET", repoContentsUrl(path), c.token);
+      if (!Array.isArray(items)) throw new Error("当前路径不是文件夹。");
+      const supported = /\\.(xlsx|xls|csv|tsv|txt|json)$/i;
+      const entries = items.filter(item => item.type === "dir" || (item.type === "file" && supported.test(item.name)));
+      if (!entries.length) {
+        $("repoBrowserList").innerHTML = '<p class="text-sm text-slate-500 p-3">此文件夹中没有可导入的 TXT、CSV 或 Excel 文件。</p>';
+        return;
+      }
+      $("repoBrowserList").innerHTML = entries.map(item => {
+        const isDir = item.type === "dir";
+        const label = isDir ? "📁" : "📄";
+        const hint = isDir ? "打开文件夹" : `${Math.max(1, Math.round((item.size || 0) / 1024))} KB · 导入为新课程`;
+        return `<button type="button" data-repo-path="${escapeHtml(item.path)}" data-repo-type="${item.type}" class="w-full text-left p-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-indigo-50 dark:hover:bg-slate-800 flex items-center justify-between gap-3">
+          <span class="min-w-0"><span class="font-semibold text-sm">${label} ${escapeHtml(item.name)}</span><span class="block text-xs text-slate-500 mt-1">${hint}</span></span>
+          <span class="text-xs text-indigo-600">${isDir ? "进入 →" : "选择导入"}</span>
+        </button>`;
+      }).join("");
+      $("repoBrowserList").querySelectorAll("button[data-repo-path]").forEach(button => {
+        button.addEventListener("click", async () => {
+          const itemPath = button.getAttribute("data-repo-path");
+          const type = button.getAttribute("data-repo-type");
+          if (type === "dir") {
+            loadRepoBrowserPath(itemPath);
+          } else {
+            try {
+              button.disabled = true;
+              button.querySelector("span:last-child").textContent = "正在导入...";
+              const fileData = await githubRequest("GET", repoContentsUrl(itemPath), c.token);
+              if (!fileData.content) throw new Error("GitHub 未返回文件内容。");
+              const fileName = itemPath.split("/").pop();
+              const decodedText = fromBase64Unicode(fileData.content);
+              if (/\\.json$/i.test(fileName)) {
+                const sourceRepo = JSON.parse(decodedText);
+                if (!sourceRepo || !Array.isArray(sourceRepo.lessons)) {
+                  throw new Error("JSON 文件不是英语课程仓库格式。请使用 data/repository.json。");
+                }
+                showRepoLessonChoices(sourceRepo, fileName);
+                return;
+              }
+              const binary = atob(fileData.content.replace(/\\s/g, ""));
+              const bytes = Uint8Array.from(binary, ch => ch.charCodeAt(0));
+              const mime = /\\.xlsx$/i.test(fileName) ? "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" :
+                /\\.xls$/i.test(fileName) ? "application/vnd.ms-excel" : "text/plain";
+              const file = new File([bytes], fileName, { type: mime });
+              const lessonName = fileName.replace(/\\.(xlsx|xls|csv|tsv|txt)$/i, "");
+              await importFile(file, lessonName);
+              $("repoBrowserModal").classList.add("hidden");
+              $("repoBrowserModal").classList.remove("flex");
+              syncMessage(`已从 GitHub 导入：${fileName}`);
+            } catch (error) {
+              handleError(error);
+              button.disabled = false;
+              button.querySelector("span:last-child").textContent = "选择导入";
+            }
+          }
+        });
+      });
+    } catch (error) {
+      $("repoBrowserList").innerHTML = `<p class="text-sm text-rose-600 p-3">${escapeHtml(error.message)}</p>`;
+    }
+  }
+
+  function downloadJSON() {
+    const blob = new Blob([JSON.stringify(repo, null, 2)], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url; a.download = "english-learning-repository.json"; a.click();
+    URL.revokeObjectURL(url);
+  }
+  function toBase64Unicode(text) {
+    const bytes = new TextEncoder().encode(text);
+    let binary = "";
+    bytes.forEach(b => binary += String.fromCharCode(b));
+    return btoa(binary);
+  }
+  function fromBase64Unicode(base64) {
+    const binary = atob(base64.replace(/\n/g, ""));
+    const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+    return new TextDecoder().decode(bytes);
+  }
+  function githubConfig() {
+    return {
+      owner: $("ghOwner").value.trim(),
+      repo: $("ghRepo").value.trim(),
+      branch: $("ghBranch").value.trim() || "main",
+      path: $("ghPath").value.trim() || "data/repository.json",
+      token: $("ghToken").value.trim()
+    };
+  }
+  function saveGitHubConfig() {
+    const c = githubConfig();
+    localStorage.setItem("english_repo_github_config", JSON.stringify({
+      owner: c.owner, repo: c.repo, branch: c.branch, path: c.path
+    }));
+    if (c.token) sessionStorage.setItem("english_repo_github_token", c.token);
+    else sessionStorage.removeItem("english_repo_github_token");
+    syncMessage("GitHub 仓库设置已保存；Token 仅保存在当前会话。");
+  }
+  function loadGitHubConfig() {
+    try {
+      const c = JSON.parse(localStorage.getItem("english_repo_github_config") || "{}");
+      $("ghOwner").value = c.owner || "";
+      $("ghRepo").value = c.repo || "";
+      $("ghBranch").value = c.branch || "main";
+      $("ghPath").value = c.path || "data/repository.json";
+      $("ghToken").value = sessionStorage.getItem("english_repo_github_token") || "";
+    } catch (_) {}
+  }
+  async function githubRequest(method, url, token, body) {
+    const response = await fetch(url, {
+      method,
+      headers: {
+        "Accept": "application/vnd.github+json",
+        "Authorization": `Bearer ${token}`,
+        "X-GitHub-Api-Version": "2022-11-28",
+        ...(body ? { "Content-Type": "application/json" } : {})
+      },
+      body: body ? JSON.stringify(body) : undefined
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.message || `GitHub API 错误：${response.status}`);
+    return data;
+  }
+  async function githubPull() {
+    const c = githubConfig();
+    if (!c.owner || !c.repo || !c.token) throw new Error("请填写 GitHub 用户名、仓库名和 Token。");
+    const url = `https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${c.path.split("/").map(encodeURIComponent).join("/")}?ref=${encodeURIComponent(c.branch)}`;
+    const data = await githubRequest("GET", url, c.token);
+    if (!data.content) throw new Error("GitHub 数据文件为空或不是普通文件。");
+    const remote = normalizeRepo(JSON.parse(fromBase64Unicode(data.content)));
+    if (!remote.lessons.length) throw new Error("云端仓库没有课程数据，未覆盖本地内容。");
+    if (!confirm(`将从 GitHub 拉取 ${remote.lessons.length} 个课程并覆盖本地仓库。建议先导出备份。继续吗？`)) return;
+    repo = remote;
+    await saveRepo();
+    activateLesson(repo.lessons[0].id);
+    syncMessage(`拉取成功：${repo.lessons.length} 个课程。`);
+  }
+  async function githubPush() {
+    const c = githubConfig();
+    if (!c.owner || !c.repo || !c.token) throw new Error("请填写 GitHub 用户名、仓库名和 Token。");
+    const base = `https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${c.path.split("/").map(encodeURIComponent).join("/")}`;
+    let sha;
+    try {
+      const existing = await githubRequest("GET", `${base}?ref=${encodeURIComponent(c.branch)}`, c.token);
+      sha = existing.sha;
+    } catch (error) {
+      if (!String(error.message).includes("Not Found")) throw error;
+    }
+    const body = {
+      message: `Update English learning repository (${new Date().toISOString()})`,
+      content: toBase64Unicode(JSON.stringify(repo, null, 2)),
+      branch: c.branch,
+      ...(sha ? { sha } : {})
+    };
+    await githubRequest("PUT", base, c.token, body);
+    syncMessage(`推送成功：${repo.lessons.length} 个课程已写入 ${c.path}。`);
+  }
+  function handleError(error) {
+    console.error(error);
+    alert(error.message || String(error));
+  }
+
+  async function initRepository() {
+    try {
+      await openDB();
+      const saved = await dbGet();
+      if (saved) repo = normalizeRepo(saved);
+      else {
+        let starter = [];
+        try { starter = JSON.parse(localStorage.getItem(LEGACY_KEY) || "[]"); } catch (_) {}
+        if (!Array.isArray(starter) || !starter.length) starter = [
+          { en: "Could you please speak a little slower so I can catch every word?", zh: "请问你能说得稍微慢一点吗？这样我能听清每一个词。" },
+          { en: "Consistency is more important than intensity when learning a language.", zh: "学习语言时，持之以恒比一时冲动更重要。" }
+        ];
+        repo.lessons = [{ id: uid(), name: "Lesson 1", sentences: starter }];
+        await saveRepo();
+      }
+      if (!repo.lessons.length) {
+        repo.lessons = [{ id: uid(), name: "Lesson 1", sentences: [{ en: "Practice makes progress.", zh: "练习带来进步。" }] }];
+        await saveRepo();
+      }
+      activeLessonId = repo.lessons[0].id;
+      renderLessonSelect();
+      loadGitHubConfig();
+      activateLesson(activeLessonId);
+      status(`本地仓库已就绪 · ${repo.lessons.length} 个课程`);
+    } catch (error) {
+      status("本地仓库初始化失败", true);
+      console.error(error);
+    }
+  }
+
+  $("repoLessonSelect").addEventListener("change", e => activateLesson(e.target.value));
+  $("repoNewLessonBtn").addEventListener("click", openRepoBrowser);
+  $("repoBrowserClose").addEventListener("click", () => {
+    $("repoBrowserModal").classList.add("hidden");
+    $("repoBrowserModal").classList.remove("flex");
+  });
+  $("repoBrowserUp").addEventListener("click", () => {
+    if (!repoBrowserPath) return;
+    const parts = repoBrowserPath.split("/");
+    parts.pop();
+    loadRepoBrowserPath(parts.join("/"));
+  });
+  $("repoRenameLessonBtn").addEventListener("click", async () => {
+    const lesson = activeLesson(); if (!lesson) return;
+    const name = prompt("修改课程名称：", lesson.name);
+    if (!name || !name.trim()) return;
+    lesson.name = name.trim(); await saveRepo(); renderLessonSelect();
+  });
+  $("repoDeleteLessonBtn").addEventListener("click", async () => {
+    const lesson = activeLesson(); if (!lesson) return;
+    if (repo.lessons.length <= 1) { alert("至少保留一个课程。"); return; }
+    if (!confirm(`确定删除「${lesson.name}」及其全部 ${lesson.sentences.length} 条句子吗？`)) return;
+    repo.lessons = repo.lessons.filter(x => x.id !== lesson.id);
+    activeLessonId = repo.lessons[0].id;
+    await saveRepo(); activateLesson(activeLessonId);
+  });
+  $("repoImportFile").addEventListener("change", async e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    try { await importFile(file); status("导入并保存到本地成功"); }
+    catch (error) { handleError(error); }
+    e.target.value = "";
+  });
+  $("repoExportBtn").addEventListener("click", downloadJSON);
+  $("ghSaveConfigBtn").addEventListener("click", saveGitHubConfig);
+  $("ghPullBtn").addEventListener("click", async () => {
+    try { await githubPull(); status("GitHub 拉取完成"); }
+    catch (error) { syncMessage(error.message, true); }
+  });
+  $("ghPushBtn").addEventListener("click", async () => {
+    try { await githubPush(); status("GitHub 推送完成"); }
+    catch (error) { syncMessage(error.message, true); }
+  });
+
+  window.addEventListener("practice:sentences-updated", async event => {
+    const lesson = activeLesson();
+    if (!lesson || !Array.isArray(event.detail && event.detail.sentences)) return;
+    lesson.sentences = event.detail.sentences;
+    try { await saveRepo(); } catch (error) { console.error("保存课程仓库失败", error); }
+  });
+
+  initRepository();
+})();
+</script>
+
+
+<script>
+/* 跟读 / 听写模式切换：保留原有语音识别、评分、课程仓库与 GitHub 同步逻辑 */
+(function () {
+  const followTab = document.getElementById("followModeTab");
+  const dictationTab = document.getElementById("dictationModeTab");
+  const dictationTools = document.getElementById("dictationModeTools");
+  const targetBlock = document.getElementById("targetEnglishBlock");
+  const letterDisplay = document.getElementById("letterInputDisplay");
+  const mainRecordBtn = document.getElementById("mainRecordBtn");
+  const openKeyboardBtn = document.getElementById("openKeyboardModeBtn");
+  const rereadBtn = document.getElementById("rereadVoiceBtn");
+  const playDictationBtn = document.getElementById("playDictationBtn");
+  const showAnswerBtn = document.getElementById("showDictationAnswerBtn");
+  const playEnBtn = document.getElementById("playEnBtn");
+  const inputLabel = document.querySelector('label[for="letterInput"]');
+  const finishBtn = document.getElementById("finishLetterInputBtn");
+  const resultHeading = document.querySelector("#accuracyBadge")?.closest("div")?.querySelector("h2");
+  let answerVisible = false;
+
+  if (!followTab || !dictationTab || !targetBlock) return;
+
+  function setMode(mode) {
+    const dictation = mode === "dictation";
+    followTab.setAttribute("aria-selected", String(!dictation));
+    dictationTab.setAttribute("aria-selected", String(dictation));
+    followTab.className = dictation
+      ? "rounded-xl px-3 py-3 text-sm font-bold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700"
+      : "rounded-xl px-3 py-3 text-sm font-bold bg-indigo-600 text-white shadow-sm";
+    dictationTab.className = dictation
+      ? "rounded-xl px-3 py-3 text-sm font-bold bg-indigo-600 text-white shadow-sm"
+      : "rounded-xl px-3 py-3 text-sm font-bold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700";
+    dictationTools.classList.toggle("hidden", !dictation);
+    answerVisible = false;
+    targetBlock.classList.toggle("hidden", dictation);
+    letterDisplay?.classList.toggle("hidden", dictation);
+    mainRecordBtn?.classList.toggle("hidden", dictation);
+    openKeyboardBtn?.classList.toggle("hidden", dictation);
+    rereadBtn?.classList.toggle("hidden", !dictation);
+    if (inputLabel) inputLabel.textContent = dictation
+      ? "听写输入（听完英文后，在这里输入完整句子）"
+      : "键盘输入（在这里逐字母输入英文）";
+    if (finishBtn) finishBtn.textContent = dictation ? "提交听写并评估" : "完成评估";
+    if (resultHeading) resultHeading.textContent = dictation ? "本次听写评估结果" : "本次跟读评估结果";
+    if (showAnswerBtn) showAnswerBtn.textContent = "👁️ 显示答案";
+  }
+
+  followTab.addEventListener("click", () => setMode("follow"));
+  dictationTab.addEventListener("click", () => setMode("dictation"));
+  playDictationBtn?.addEventListener("click", () => playEnBtn?.click());
+  showAnswerBtn?.addEventListener("click", () => {
+    answerVisible = !answerVisible;
+    targetBlock.classList.toggle("hidden", !answerVisible);
+    showAnswerBtn.textContent = answerVisible ? "🙈 隐藏答案" : "👁️ 显示答案";
+  });
+  setMode("follow");
+})();
+</script>
+
+</body>
+</html>
