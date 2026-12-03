@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-03T12:35:00.150Z",
+  "updatedAt": "2026-12-03T12:57:44.372Z",
   "catalog": [
     {
       "name": "新概念英语",
@@ -125,6 +125,58 @@
         },
         {
           "en": "she always answers, 'Darling, it must be terrible to be grown up!'",
+          "zh": ""
+        }
+      ]
+    },
+    {
+      "id": "lesson-mx7ju971-xtsdrn",
+      "book": "PTE",
+      "category": "RA",
+      "name": "1.Vertial Reality",
+      "sentences": [
+        {
+          "en": "Many employers outside of the military cannot comprehend the myriad of acronyms soldiers may initially struggle to stop using in their daily work.",
+          "zh": ""
+        },
+        {
+          "en": "Some veterans may also struggle to explain how their experience can be applied in a non-military environment.",
+          "zh": ""
+        },
+        {
+          "en": "One potential solution comes in an unlikely form: virtual reality.",
+          "zh": ""
+        }
+      ]
+    },
+    {
+      "id": "lesson-mx7k6n26-hpfiui",
+      "book": "PTE",
+      "category": "RA",
+      "name": "2.Visit Canada",
+      "sentences": [
+        {
+          "en": "The best time to visit Canada is during fall months,",
+          "zh": ""
+        },
+        {
+          "en": "when mild temperatures and vibrant fall foliage make scenic drives, hiking,",
+          "zh": ""
+        },
+        {
+          "en": "and outdoor exploration especially enjoyable.",
+          "zh": ""
+        },
+        {
+          "en": "Travel guides often highlight autumn —",
+          "zh": ""
+        },
+        {
+          "en": "especially from late September through October —",
+          "zh": ""
+        },
+        {
+          "en": "as a peak season for color changes in Ontario, Quebec, and other regions of the country.",
           "zh": ""
         }
       ]
