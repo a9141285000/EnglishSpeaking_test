@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-03T12:30:41.085Z",
+  "updatedAt": "2026-12-03T12:35:00.150Z",
   "catalog": [
     {
       "name": "新概念英语",
@@ -12,7 +12,8 @@
         "Lesson 5",
         "Lesson 6",
         "Lesson 7",
-        "Lesson 16"
+        "Lesson 16",
+        "Lesson 17"
       ]
     },
     {
@@ -73,6 +74,58 @@
         {
           "en": "If you receive a request like this, you cannot fail to obey it!",
           "zh": "如果你收到这样的请求，你不能不遵守它！"
+        }
+      ]
+    },
+    {
+      "id": "lesson-mx7je2d0-0om9r2",
+      "book": "新概念英语",
+      "category": "Lesson 17",
+      "name": "Always young",
+      "sentences": [
+        {
+          "en": "Why doesn't Aunt Jennifer tell anyone how old she is?",
+          "zh": ""
+        },
+        {
+          "en": "My aunt Jennifer is an actress.",
+          "zh": ""
+        },
+        {
+          "en": "She must be at least thirty-five years old.",
+          "zh": ""
+        },
+        {
+          "en": "In spite of this, she often appears on the stage as a young girl.",
+          "zh": ""
+        },
+        {
+          "en": "Jennifer will have to take part in a new play soon.",
+          "zh": ""
+        },
+        {
+          "en": "This time, she will be a girl of seventeen.",
+          "zh": ""
+        },
+        {
+          "en": "In the play, she must appear in a bright red dress and long black stockings.",
+          "zh": ""
+        },
+        {
+          "en": "Last year in another play,",
+          "zh": ""
+        },
+        {
+          "en": "she had to wear short socks and a bright, orange-coloured dress.",
+          "zh": ""
+        },
+        {
+          "en": "If anyone ever asks her how old she is,",
+          "zh": ""
+        },
+        {
+          "en": "she always answers, 'Darling, it must be terrible to be grown up!'",
+          "zh": ""
         }
       ]
     }
