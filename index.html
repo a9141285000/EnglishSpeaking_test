@@ -138,10 +138,14 @@
             <button id="libraryAddFolderBtn" type="button" class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2 py-2 text-xs font-semibold">＋ 新分类</button>
           </div>
           <div class="border-t border-slate-200 dark:border-slate-700 pt-3">
-            <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center justify-between gap-1 mb-2">
               <h3 class="text-xs font-bold text-slate-600 dark:text-slate-300">三级目录 · 内容列表</h3>
-              <span id="libraryItemCount" class="text-[11px] text-slate-400">0 项</span>
+              <div class="flex items-center gap-1.5">
+                <button id="libraryAutoSortBtn" type="button" title="按数字序号自动排列（如 1, 2, 3, 4 或 Lesson 1, 2, 16）" class="rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 px-2 py-0.5 text-[11px] font-semibold">⇅ 按序号排序</button>
+                <span id="libraryItemCount" class="text-[11px] text-slate-400">0 项</span>
+              </div>
             </div>
+            <p class="text-[10px] text-slate-400 mb-1.5">支持拖拽卡片上下排序，或点击右侧 ↑↓ 微调顺序</p>
             <div id="libraryItemList" class="space-y-1.5 max-h-[430px] overflow-y-auto">
               <p class="text-xs text-slate-400 p-2">选择教材和分类</p>
             </div>
@@ -159,6 +163,7 @@
                 📥 导入 Excel / CSV / TXT
                 <input id="libraryImportFile" type="file" accept=".xlsx,.xls,.csv,.tsv,.txt" class="hidden"/>
               </label>
+              <button id="libraryMoveItemBtn" type="button" class="rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 px-3 py-2 text-xs font-semibold">移动目录</button>
               <button id="libraryRenameItemBtn" type="button" class="rounded-xl bg-slate-100 dark:bg-slate-800 px-3 py-2 text-xs font-semibold">重命名</button>
               <button id="libraryDeleteItemBtn" type="button" class="rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 px-3 py-2 text-xs font-semibold">删除</button>
             </div>
@@ -185,12 +190,51 @@
             <audio id="libraryAudioPlayer" class="w-full hidden" controls preload="none"></audio>
             <p class="text-[10px] text-slate-400">原声音频可独立播放；没有音频地址时，仍可使用浏览器英文朗读。</p>
           </div>
-          <div class="rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/20 border border-indigo-100 dark:border-indigo-900 p-3 space-y-2">
-            <label for="libraryPasteInput" class="block text-xs font-bold text-indigo-700 dark:text-indigo-300">快速粘贴内容</label>
-            <textarea id="libraryPasteInput" rows="4" class="w-full rounded-xl border border-indigo-200 dark:border-indigo-800 bg-white dark:bg-slate-900 p-3 text-sm" placeholder="支持纯英文：每行一句；也支持双语：英文 | 中文。保存到当前选中的内容项。"></textarea>
+          <div class="rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/20 border border-indigo-200 dark:border-indigo-900 p-3.5 sm:p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-[11px] text-slate-500">纯英文文章、逐句双语文本均可；保存时只更新当前内容项。</span>
-              <button id="librarySavePasteBtn" type="button" class="rounded-xl bg-indigo-600 text-white px-4 py-2 text-xs font-bold">保存到当前内容</button>
+              <div>
+                <h4 class="text-xs sm:text-sm font-bold text-indigo-800 dark:text-indigo-300">导入 / 粘贴双语识别与校对区（暂不入库）</h4>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">支持「一句英文 + 一句中文」交替粘贴、英文 | 中文，或直接点击下方导入文件先识别校对</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button id="stagingLayoutSideBtn" type="button" class="rounded-lg bg-indigo-600 text-white px-2.5 py-1.5 text-[11px] font-semibold">左英右中</button>
+                <button id="stagingLayoutStackBtn" type="button" class="rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 px-2.5 py-1.5 text-[11px] font-semibold">上英下中</button>
+              </div>
+            </div>
+
+            <textarea id="libraryPasteInput" rows="5" class="w-full rounded-xl border border-indigo-200 dark:border-indigo-800 bg-white dark:bg-slate-900 p-3 text-sm leading-6" placeholder="直接粘贴文章到这里（例如：&#10;What had happened to the writer's bag?&#10;作家的包怎么了？&#10;After I had had lunch at a village pub, I looked for my bag.&#10;我在一家乡村酒吧吃过午饭后，就去找我的包。）"></textarea>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="libraryRecognizeBtn" type="button" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 text-xs font-bold shadow-sm">🔍 识别并拆分双语</button>
+                <label class="rounded-xl bg-white dark:bg-slate-800 border border-indigo-300 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-50 px-3.5 py-2 text-xs font-semibold cursor-pointer">
+                  📂 选择文件识别（Excel / CSV / TXT）
+                  <input id="stagingImportFile" type="file" accept=".xlsx,.xls,.csv,.tsv,.txt" class="hidden"/>
+                </label>
+              </div>
+              <span id="stagingStatusBadge" class="text-[11px] font-semibold text-slate-500">待识别（不会直接放进库里）</span>
+            </div>
+
+            <!-- 识别后的双语预览与编辑区 -->
+            <div id="stagingEditorContainer" class="hidden space-y-3 pt-2 border-t border-indigo-200/80 dark:border-indigo-800">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span id="stagingPairCount" class="text-xs font-bold text-indigo-700 dark:text-indigo-300">共识别 0 组英中对照</span>
+                <button id="stagingAddPairBtn" type="button" class="rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 px-2.5 py-1 text-xs font-semibold hover:bg-slate-50">＋ 新增一行</button>
+              </div>
+
+              <div id="stagingHeaderRow" class="grid grid-cols-2 gap-3 px-2 text-xs font-bold text-slate-600 dark:text-slate-300">
+                <div>英文 (English)</div>
+                <div>中文 (Chinese)</div>
+              </div>
+
+              <div id="stagingRowsList" class="space-y-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
+
+              <!-- 底部三个操作按钮：修改、保存、上传到当前内容 -->
+              <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-indigo-200/80 dark:border-indigo-800">
+                <button id="stagingEditBtn" type="button" class="rounded-xl bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 text-xs font-bold shadow-sm">✏️ 修改</button>
+                <button id="stagingSaveBtn" type="button" class="rounded-xl bg-sky-600 hover:bg-sky-700 text-white px-4 py-2 text-xs font-bold shadow-sm">💾 保存</button>
+                <button id="stagingUploadCurrentBtn" type="button" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 text-xs font-bold shadow-sm">⬆️ 上传到“当前内容”</button>
+              </div>
             </div>
           </div>
         </div>
@@ -1862,28 +1906,21 @@
         dom.batchImportBtn.addEventListener("click", () => {
           const raw = dom.batchImportInput.value.trim();
           if (!raw) {
-            showToast("请先在文本框中粘贴要批量导入的双语句子。", "error");
+            showToast("请先粘贴要导入的句子。", "error");
             return;
           }
-          const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-          const imported = [];
-          lines.forEach(line => {
-            const parts = line.includes("|") ? line.split("|") : line.split("\t");
-            if (parts.length >= 2) {
-              const en = parts[0].trim();
-              const zh = parts.slice(1).join(" ").trim();
-              if (en && zh) imported.push({ en, zh });
-            }
-          });
+          const imported = rowsToImport(raw.split(/\r?\n/).map(line => [line]), "手动导入")
+            .filter(item => item.en)
+            .map(item => ({ en: item.en, zh: item.zh || "" }));
           if (!imported.length) {
-            showToast("未解析到有效格式，请使用“英文 | 中文”格式，每行一句。", "error");
+            showToast("没有识别到英文句子，请检查内容。", "error");
             return;
           }
           state.sentences.push(...imported);
           saveSentences();
           dom.batchImportInput.value = "";
           switchSentence(state.sentences.length - imported.length);
-          showToast(`成功批量导入 ${imported.length} 组双语句子！`, "success");
+          showToast(`成功导入 ${imported.length} 句！`, "success");
         });
       }
 
@@ -2035,75 +2072,158 @@
   function detectHeader(row) {
     const cells = row.map(value => String(value ?? "").trim().toLowerCase());
     const find = patterns => cells.findIndex(cell => patterns.some(pattern => pattern.test(cell)));
-    const lesson = find([/^lesson$/, /^course$/, /课程/]);
-    const english = find([/^english$/, /^en$/, /英文/, /英语/, /english sentence/]);
-    const chinese = find([/^chinese$/, /^zh$/, /中文/, /汉语/, /翻译/, /chinese translation/]);
+    const lesson = find([/^(?:lesson|course|课程|课时|lesson name)$/i]);
+    const english = find([/^(?:english|en|英文|英语|英文句子|英语句子)$/i]);
+    const chinese = find([/^(?:chinese|zh|中文|汉语|中文翻译|翻译)$/i]);
     if (english >= 0) return { lesson, english, chinese };
     return null;
   }
 
   function containsChinese(text) {
-    return /[\u3400-\u9fff]/.test(String(text || ""));
+    return /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/u.test(String(text || ""));
+  }
+
+  function containsEnglish(text) {
+    return /[A-Za-z]/.test(String(text || ""));
+  }
+
+  function languageKind(text) {
+    const value = String(text || "");
+    const en = containsEnglish(value), zh = containsChinese(value);
+    return en && zh ? "mixed" : en ? "en" : zh ? "zh" : "other";
+  }
+
+  function cleanLanguagePart(value, language) {
+    let text = String(value || "").replace(/\*\*/g, "").replace(/__/g, "").trim();
+    if (language === "en") {
+      text = text.replace(/^\s*(?:english|英文|英语|en)\s*[:：=、,，|/\-–—]*\s*/i, "");
+    } else {
+      text = text.replace(/^\s*(?:chinese|中文|汉语|翻译|zh)\s*[:：=、,，|/\-–—]*\s*/i, "");
+    }
+    return text.replace(/^[\s|｜,，;；:：/\\、—–-]+|[\s|｜,，;；:：/\\、—–-]+$/g, "").trim();
+  }
+
+  // 从同一单元格中按文字类型切分，不要求用户输入固定分隔符。
+  function splitBilingualCell(value) {
+    let text = String(value || "").trim();
+    if (!containsEnglish(text) || !containsChinese(text)) return null;
+    // 支持「英文：... 中文：...」及 English: ... / Chinese: ... 标签。
+    const zhLabel = text.search(/(?:中文|汉语|翻译|chinese|zh)\s*[:：=]/i);
+    if (zhLabel >= 0) {
+      const left = text.slice(0, zhLabel).replace(/^\s*(?:英文|英语|english|en)\s*[:：=]\s*/i, "");
+      const right = text.slice(zhLabel).replace(/^\s*(?:中文|汉语|翻译|chinese|zh)\s*[:：=]\s*/i, "");
+      const labelledEn = cleanLanguagePart(left, "en");
+      const labelledZh = cleanLanguagePart(right, "zh");
+      if (labelledEn) return { en: labelledEn, zh: labelledZh };
+    }
+    text = text.replace(/^\s*(?:英文|英语|english|en)\s*[:：=]\s*/i, "");
+    const firstHan = text.search(/[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/u);
+    const lastLatin = Math.max(...Array.from(text.matchAll(/[A-Za-z]/g), m => m.index));
+    let en = "", zh = "";
+    if (lastLatin < firstHan) {
+      en = text.slice(0, firstHan);
+      zh = text.slice(firstHan);
+    } else {
+      zh = text.slice(0, firstHan);
+      en = text.slice(firstHan);
+      // 中文在前、英文在后时，以最后一个英文字符切开，避免丢掉英文句尾标点。
+      const latinPositions = Array.from(en.matchAll(/[A-Za-z]/g), m => m.index);
+      const firstLatinInTail = text.slice(firstHan).search(/[A-Za-z]/);
+      if (firstLatinInTail >= 0) {
+        const splitAt = firstHan + firstLatinInTail;
+        zh = text.slice(0, splitAt);
+        en = text.slice(splitAt);
+      }
+    }
+    en = cleanLanguagePart(en, "en");
+    zh = cleanLanguagePart(zh, "zh");
+    return en ? { en, zh } : (zh ? { en: "", zh } : null);
   }
 
   function rowsToImport(matrix, fallbackLessonName) {
     const cleaned = (matrix || []).map(row =>
-      Array.isArray(row) ? row.map(cell => String(cell ?? "").trim()) : []
+      Array.isArray(row) ? row.map(cell => String(cell ?? "")
+        .replace(/^\uFEFF/, "")
+        .replace(/^\s*(?:[-*•]|\d+[.)、])\s*/, "")
+        .replace(/^\s*\*\*(.*?)\*\*\s*$/, "$1")
+        .replace(/^\s*__(.*?)__\s*$/, "$1")
+        .trim()) : []
     ).filter(row => row.some(cell => cell !== ""));
     if (!cleaned.length) return [];
 
     const header = detectHeader(cleaned[0]);
-    const first = cleaned[0];
-    const lessonCell = first.find(cell => /\blesson\s*\d+/i.test(cell));
-    const titleCell = first.find(cell => cell && !/\blesson\s*\d+/i.test(cell));
-
-    const isAlternatingLesson =
-      !header && Boolean(lessonCell) && Boolean(titleCell) &&
-      cleaned.slice(1).length >= 1 &&
-      cleaned.slice(1).every(row => row.filter(Boolean).length === 1);
-
-    if (isAlternatingLesson) {
-      const courseName = `${titleCell} ${lessonCell}`.trim();
-      const lines = cleaned.slice(1).map(row => row.find(Boolean)).filter(Boolean);
-      const output = [];
-      for (let i = 0; i < lines.length; i++) {
-        const current = lines[i];
-        const next = lines[i + 1] || "";
-        if (containsChinese(current)) continue;
-        if (next && containsChinese(next)) {
-          output.push({ lesson: courseName || fallbackLessonName, en: current, zh: next });
-          i++;
-        } else {
-          output.push({ lesson: courseName || fallbackLessonName, en: current, zh: "" });
-        }
-      }
-      return output;
+    if (header) {
+      return cleaned.slice(1).flatMap(row => {
+        const lesson = header.lesson >= 0 ? row[header.lesson] || fallbackLessonName : fallbackLessonName;
+        const enCell = row[header.english] || "";
+        const zhCell = header.chinese >= 0 ? row[header.chinese] || "" : "";
+        const mixed = splitBilingualCell(enCell);
+        const en = cleanLanguagePart(enCell, "en") || mixed?.en || "";
+        const zh = cleanLanguagePart(zhCell, "zh") || mixed?.zh || "";
+        return en ? [{ lesson: escapeText(lesson), en: escapeText(en), zh: escapeText(zh) }] : [];
+      });
     }
 
-    const data = header ? cleaned.slice(1) : cleaned;
+    // 忽略文档标题行，保留正文。常见格式：英文一行，紧接着中文一行。
+    let data = cleaned;
+    const titleLine = cleaned[0].join(" ").trim();
+    const hasLessonTitle = /\blesson\s*\d+\b/i.test(titleLine) || /第\s*[一二三四五六七八九十百\d]+\s*课/.test(titleLine);
+    if (hasLessonTitle || /^(?:新概念英语|pte|雅思|ielts)\b/i.test(titleLine)) data = cleaned.slice(1);
+
     const output = [];
-    data.forEach(row => {
-      let lesson = "", en = "", zh = "";
-      if (header) {
-        lesson = header.lesson >= 0 ? row[header.lesson] || "" : "";
-        en = row[header.english] || "";
-        zh = header.chinese >= 0 ? row[header.chinese] || "" : "";
-      } else if (row.length >= 3) {
-        lesson = row[0] || "";
-        en = row[1] || "";
-        zh = row.slice(2).filter(Boolean).join(" ");
-      } else if (row.length >= 2) {
-        en = row[0] || "";
-        zh = row.slice(1).filter(Boolean).join(" ");
-      } else if (row.length === 1) {
-        en = row[0] || "";
+    let pendingEnglish = "";
+    let pendingChinese = "";
+    const add = (en, zh = "") => {
+      en = cleanLanguagePart(en, "en");
+      zh = cleanLanguagePart(zh, "zh").replace(/^[（(]?\s*[\d一二三四五六七八九十]+\s*[）)、.．、:：-]?\s*/, "");
+      if (en) output.push({ lesson: escapeText(fallbackLessonName), en: escapeText(en), zh: escapeText(zh) });
+    };
+    const flushEnglish = () => { if (pendingEnglish) add(pendingEnglish, ""); pendingEnglish = ""; };
+
+    for (const row of data) {
+      const cells = row.map(x => String(x || "").trim()).filter(Boolean);
+      if (!cells.length) continue;
+
+      // 表格一行中分别放英文和中文：按语言识别，不依赖列顺序或列名。
+      const enCells = cells.filter(x => languageKind(x) === "en");
+      const zhCells = cells.filter(x => languageKind(x) === "zh");
+      const mixedCells = cells.filter(x => languageKind(x) === "mixed");
+      if (enCells.length && zhCells.length) {
+        flushEnglish();
+        add(enCells.join(" "), zhCells.join(" "));
+        continue;
       }
-      if (en) output.push({
-        lesson: escapeText(lesson || fallbackLessonName),
-        en: escapeText(en),
-        zh: escapeText(zh)
-      });
-    });
+      if (mixedCells.length) {
+        const joined = mixedCells.join(" ");
+        const pair = splitBilingualCell(joined);
+        if (pair?.en) {
+          flushEnglish();
+          add(pair.en, pair.zh);
+          continue;
+        }
+      }
+
+      const value = cells.join(" ").trim();
+      const kind = languageKind(value);
+      if (kind === "en") {
+        // 连续英文行表示新的句子；上一条若没有中文就作为纯英文保存。
+        flushEnglish();
+        if (pendingChinese) {
+          add(value, pendingChinese);
+          pendingChinese = "";
+        } else {
+          pendingEnglish = value;
+        }
+      } else if (kind === "zh") {
+        if (pendingEnglish) {
+          add(pendingEnglish, value);
+          pendingEnglish = "";
+        } else {
+          pendingChinese = value;
+        }
+      }
+    }
+    flushEnglish();
     return output;
   }
 
@@ -2179,39 +2299,148 @@
     return candidate;
   }
 
-  async function importFile(file, preferredLessonName = "", targetBook = "", targetCategory = "") {
-    const rows = await parseImport(file, preferredLessonName);
-    const grouped = new Map();
+  function reviewImportRows(rows, fileName, targetBook, targetCategory) {
+    return new Promise(resolve => {
+      const overlay = document.getElementById("importReviewModal");
+      const list = document.getElementById("importReviewList");
+      const count = document.getElementById("importReviewCount");
+      const title = document.getElementById("importReviewTitle");
+      const cancel = document.getElementById("importReviewCancel");
+      const confirm = document.getElementById("importReviewConfirm");
+      const addRow = document.getElementById("importReviewAddRow");
+      // Never silently import when the review UI is unavailable.
+      if (!overlay || !list || !cancel || !confirm) {
+        alert("校对窗口没有正确加载。内容没有导入，请刷新网页后重试。");
+        resolve(null);
+        return;
+      }
 
-    rows.forEach(row => {
-      const name = row.lesson || preferredLessonName || file.name.replace(/\.[^.]+$/, "") || "导入课程";
-      if (!grouped.has(name)) grouped.set(name, []);
-      grouped.get(name).push({ en: row.en, zh: row.zh });
-    });
+      title.textContent = fileName || "导入预览";
+      list.innerHTML = "";
+      const makeCard = (row = { en: "", zh: "" }, index = list.children.length) => {
+        const card = document.createElement("div");
+        card.className = "rounded-xl border border-slate-200 dark:border-slate-700 p-3 sm:p-4 bg-white dark:bg-slate-900";
+        card.dataset.removed = "0";
 
-    // 关键：每次文件导入都创建新课程，绝不按名称合并或追加到当前课程。
-    const createdLessons = [];
-    for (const [sourceName, sentences] of grouped.entries()) {
-      const newName = uniqueLessonName(sourceName);
-      const lesson = {
-        id: uid(),
-        name: newName,
-        book: targetBook || $("libraryBookSelect")?.value || "未分类",
-        category: targetCategory || $("libraryFolderSelect")?.value || "默认分类",
-        sentences: sentences
+        const top = document.createElement("div");
+        top.className = "flex items-center justify-between gap-2 mb-3";
+        const number = document.createElement("span");
+        number.className = "text-xs font-bold text-slate-400";
+        number.textContent = String(index + 1).padStart(2, "0");
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "text-xs text-rose-600 hover:text-rose-700 px-2 py-1";
+        remove.textContent = "删除";
+        remove.addEventListener("click", () => {
+          card.remove();
+          updateCount();
+          renumber();
+        });
+        top.append(number, remove);
+
+        const columns = document.createElement("div");
+        columns.className = "grid grid-cols-1 md:grid-cols-2 gap-3";
+        const enWrap = document.createElement("label");
+        enWrap.className = "block min-w-0";
+        const enLabel = document.createElement("span");
+        enLabel.className = "block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1";
+        enLabel.textContent = "English";
+        const en = document.createElement("textarea");
+        en.rows = 3;
+        en.value = row.en || "";
+        en.dataset.lang = "en";
+        en.className = "w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-3 text-sm leading-6";
+        en.placeholder = "English sentence";
+        enWrap.append(enLabel, en);
+
+        const zhWrap = document.createElement("label");
+        zhWrap.className = "block min-w-0";
+        const zhLabel = document.createElement("span");
+        zhLabel.className = "block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1";
+        zhLabel.textContent = "中文";
+        const zh = document.createElement("textarea");
+        zh.rows = 3;
+        zh.value = row.zh || "";
+        zh.dataset.lang = "zh";
+        zh.className = "w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-3 text-sm leading-6";
+        zh.placeholder = "中文翻译（可留空）";
+        zhWrap.append(zhLabel, zh);
+
+        columns.append(enWrap, zhWrap);
+        card.append(top, columns);
+        list.append(card);
       };
-      repo.lessons.push(lesson);
-      createdLessons.push(lesson);
-    }
 
-    await saveRepo();
-    if (createdLessons[0]) activateLesson(createdLessons[0].id);
-    const sentenceCount = createdLessons.reduce((sum, lesson) => sum + lesson.sentences.length, 0);
-    alert(
-      `导入完成：新建 ${createdLessons.length} 个课程，共 ${sentenceCount} 条句子。` +
-      `\n原有课程没有被修改。`
-    );
+      rows.forEach((row, index) => makeCard(row, index));
+      const updateCount = () => {
+        count.textContent = `${list.children.length} 组`;
+      };
+      const renumber = () => {
+        [...list.children].forEach((card, index) => {
+          const number = card.querySelector(".text-xs.font-bold.text-slate-400");
+          if (number) number.textContent = String(index + 1).padStart(2, "0");
+        });
+      };
+      updateCount();
+
+      overlay.classList.remove("hidden");
+      overlay.classList.add("flex");
+
+      const cleanup = value => {
+        overlay.classList.add("hidden");
+        overlay.classList.remove("flex");
+        cancel.removeEventListener("click", onCancel);
+        confirm.removeEventListener("click", onConfirm);
+        addRow?.removeEventListener("click", onAddRow);
+        overlay.onclick = null;
+        resolve(value);
+      };
+      const onCancel = () => cleanup(null);
+      const onAddRow = () => {
+        makeCard({ en: "", zh: "" }, list.children.length);
+        updateCount();
+        list.lastElementChild?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      };
+      const onConfirm = () => {
+        const reviewed = [...list.children].map(card => ({
+          lesson: "",
+          en: card.querySelector('[data-lang="en"]').value.trim(),
+          zh: card.querySelector('[data-lang="zh"]').value.trim()
+        })).filter(row => row.en);
+        if (!reviewed.length) {
+          alert("至少保留一条英文句子。");
+          return;
+        }
+        cleanup(reviewed);
+      };
+      cancel.addEventListener("click", onCancel);
+      confirm.addEventListener("click", onConfirm);
+      addRow?.addEventListener("click", onAddRow);
+      overlay.onclick = event => {
+        if (event.target === overlay) onCancel();
+      };
+    });
   }
+
+  async function importFile(file, preferredLessonName = "", targetBook = "", targetCategory = "") {
+    const parsedRows = await parseImport(file, preferredLessonName);
+    const rows = await reviewImportRows(parsedRows, file.name, targetBook, targetCategory);
+    if (!rows) return false;
+    const name = preferredLessonName || file.name.replace(/\.[^.]+$/, "") || "导入课程";
+    const newName = uniqueLessonName(name);
+    const lesson = {
+      id: uid(), name: newName,
+      book: targetBook || $("libraryBookSelect")?.value || "未分类",
+      category: targetCategory || $("libraryFolderSelect")?.value || "默认分类",
+      sentences: rows.map(row => ({ en: row.en, zh: row.zh }))
+    };
+    repo.lessons.push(lesson);
+    await saveRepo();
+    activateLesson(lesson.id);
+    alert(`导入完成：新建「${newName}」，共 ${lesson.sentences.length} 组。\n原有内容没有被修改。`);
+    return true;
+  }
+
   function parseCSVLine(line) {
     return parseDelimitedText(line, ",")[0] || [];
   }
@@ -2311,10 +2540,12 @@
                 /\\.xls$/i.test(fileName) ? "application/vnd.ms-excel" : "text/plain";
               const file = new File([bytes], fileName, { type: mime });
               const lessonName = fileName.replace(/\\.(xlsx|xls|csv|tsv|txt)$/i, "");
-              await importFile(file, lessonName);
-              $("repoBrowserModal").classList.add("hidden");
-              $("repoBrowserModal").classList.remove("flex");
-              syncMessage(`已从 GitHub 导入：${fileName}`);
+              const imported = await importFile(file, lessonName);
+              if (imported) {
+                $("repoBrowserModal").classList.add("hidden");
+                $("repoBrowserModal").classList.remove("flex");
+                syncMessage(`已从 GitHub 导入：${fileName}`);
+              }
             } catch (error) {
               handleError(error);
               button.disabled = false;
@@ -2503,7 +2734,7 @@
   $("repoImportFile").addEventListener("change", async e => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
-    try { await importFile(file); status("导入并保存到本地成功"); }
+    try { const imported = await importFile(file); if (imported) status("导入并保存到本地成功"); }
     catch (error) { handleError(error); }
     e.target.value = "";
   });
@@ -2670,13 +2901,60 @@
     const items = data.lessons.filter(x => x.book === activeBook && x.category === activeFolder);
     $("libraryItemCount").textContent = `${items.length} 项`;
     $("libraryCount").textContent = `${data.lessons.length} 个内容`;
-    $("libraryItemList").innerHTML = items.length ? items.map(item =>
-      `<button type="button" data-library-id="${esc(item.id)}" class="w-full text-left rounded-xl px-3 py-2.5 text-xs border ${item.id===selectedLessonId?'border-indigo-400 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-200':'border-transparent hover:bg-white dark:hover:bg-slate-800'}">
-        <span class="block font-semibold truncate">${esc(item.name)}</span>
-        <span class="block text-[10px] opacity-65 mt-1">${item.sentences.length} 条句子</span>
-      </button>`).join("") : `<div class="p-3 text-xs text-slate-400">此分类还没有内容。可以新建内容项或导入文件。</div>`;
+    $("libraryItemList").innerHTML = items.length ? items.map((item, idx) =>
+      `<div draggable="true" data-drag-id="${esc(item.id)}" class="group flex items-center gap-1 rounded-xl px-2.5 py-2 text-xs border transition cursor-grab active:cursor-grabbing ${item.id===selectedLessonId?'border-indigo-400 bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-200':'border-transparent bg-white/60 dark:bg-slate-900/40 hover:bg-white dark:hover:bg-slate-800'}">
+        <span class="text-slate-300 dark:text-slate-600 select-none pr-0.5" title="按住上下拖动排序">⋮⋮</span>
+        <button type="button" data-library-id="${esc(item.id)}" class="min-w-0 flex-1 text-left">
+          <span class="block font-semibold truncate">${esc(item.name)}</span>
+          <span class="block text-[10px] opacity-65 mt-0.5">${item.sentences.length} 条句子</span>
+        </button>
+        <div class="flex flex-col gap-0.5 shrink-0">
+          <button type="button" data-move-dir="-1" data-move-id="${esc(item.id)}" ${idx===0?'disabled':''} title="上移一位" class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 text-[10px] font-bold leading-none ${idx===0?'opacity-30 cursor-not-allowed':'cursor-pointer'}">↑</button>
+          <button type="button" data-move-dir="1" data-move-id="${esc(item.id)}" ${idx===items.length-1?'disabled':''} title="下移一位" class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 text-[10px] font-bold leading-none ${idx===items.length-1?'opacity-30 cursor-not-allowed':'cursor-pointer'}">↓</button>
+        </div>
+      </div>`).join("") : `<div class="p-3 text-xs text-slate-400">此分类还没有内容。可以新建内容项或导入文件。</div>`;
+
     $("libraryItemList").querySelectorAll("[data-library-id]").forEach(btn => {
       btn.addEventListener("click", () => { selectedLessonId = btn.dataset.libraryId; renderLibrary(); });
+    });
+
+    $("libraryItemList").querySelectorAll("[data-move-id]").forEach(btn => {
+      btn.addEventListener("click", async e => {
+        e.stopPropagation();
+        const id = btn.dataset.moveId;
+        const dir = Number(btn.dataset.moveDir);
+        await reorderCategoryItem(id, dir);
+      });
+    });
+
+    let draggingId = null;
+    $("libraryItemList").querySelectorAll("[data-drag-id]").forEach(card => {
+      card.addEventListener("dragstart", e => {
+        draggingId = card.dataset.dragId;
+        card.classList.add("opacity-50");
+        if (e.dataTransfer) e.dataTransfer.effectAllowed = "move";
+      });
+      card.addEventListener("dragend", () => {
+        card.classList.remove("opacity-50");
+        $("libraryItemList").querySelectorAll("[data-drag-id]").forEach(el => el.classList.remove("ring-2", "ring-indigo-500"));
+      });
+      card.addEventListener("dragover", e => {
+        e.preventDefault();
+        if (card.dataset.dragId !== draggingId) {
+          card.classList.add("ring-2", "ring-indigo-500");
+        }
+      });
+      card.addEventListener("dragleave", () => {
+        card.classList.remove("ring-2", "ring-indigo-500");
+      });
+      card.addEventListener("drop", async e => {
+        e.preventDefault();
+        card.classList.remove("ring-2", "ring-indigo-500");
+        const targetId = card.dataset.dragId;
+        if (!draggingId || !targetId || draggingId === targetId) return;
+        await moveCategoryItemBefore(draggingId, targetId);
+        draggingId = null;
+      });
     });
 
     let selected = data.lessons.find(x => x.id === selectedLessonId) || items[0] || null;
@@ -2694,8 +2972,17 @@
         audioPlayer.classList.add("hidden");
       }
       $("libraryContentPreview").innerHTML = selected.sentences.length ? selected.sentences.map((s,i) =>
-        `<button type="button" data-sentence-index="${i}" data-preview-line="${i}" class="w-full text-left rounded-xl border border-slate-100 dark:border-slate-800 hover:border-indigo-300 hover:bg-indigo-50/60 dark:hover:bg-indigo-950/30 p-3 transition">
-          <span class="flex items-start gap-3"><span class="text-[10px] text-slate-400 pt-1">${String(i+1).padStart(2,"0")}</span><span class="min-w-0 flex-1"><span class="block text-sm font-semibold text-slate-800 dark:text-slate-100">${esc(s.en)}</span>${s.zh?`<span class="block text-xs text-slate-500 mt-1">${esc(s.zh)}</span>`:`<span class="block text-[10px] text-slate-400 mt-1">English only</span>`}</span><span class="text-indigo-500 text-xs">▶</span></span>
+        `<button type="button" data-sentence-index="${i}" data-preview-line="${i}" class="w-full text-left rounded-xl border border-slate-200/80 dark:border-slate-800 hover:border-indigo-300 hover:bg-indigo-50/60 dark:hover:bg-indigo-950/30 p-3 transition">
+          <span class="flex items-start gap-3">
+            <span class="text-[11px] font-bold text-indigo-500 pt-0.5 shrink-0">${String(i+1).padStart(2,"0")}</span>
+            <span class="min-w-0 flex-1 grid grid-cols-1 md:grid-cols-2 gap-1.5 md:gap-4">
+              <span class="block text-sm font-semibold text-slate-800 dark:text-slate-100 leading-relaxed">${esc(s.en)}</span>
+              ${s.zh
+                ? `<span class="block text-sm text-slate-600 dark:text-slate-300 leading-relaxed md:border-l md:border-slate-200 dark:md:border-slate-700 md:pl-4">${esc(s.zh)}</span>`
+                : `<span class="block text-xs text-slate-400 italic md:border-l md:border-slate-200 dark:md:border-slate-700 md:pl-4">（无中文翻译）</span>`}
+            </span>
+            <span class="text-indigo-500 text-xs shrink-0 pt-0.5">▶</span>
+          </span>
         </button>`).join("") : `<p class="text-sm text-slate-400 p-3">此内容项暂无句子。可在下方粘贴内容或导入文件。</p>`;
       $("libraryContentPreview").querySelectorAll("[data-sentence-index]").forEach(btn => {
         btn.addEventListener("click", () => startPractice(selected.id, Number(btn.dataset.sentenceIndex)));
@@ -2747,13 +3034,97 @@
   $("libraryImportFile").addEventListener("change", async e => {
     const file = e.target.files?.[0]; if (!file) return;
     try {
-      await window.EnglishRepo.importFile(file, file.name.replace(/\.[^.]+$/,""), activeBook, activeFolder);
-      const newest = [...repo().lessons].reverse().find(x => x.book===activeBook && x.category===activeFolder);
-      if (newest) selectedLessonId = newest.id;
-      renderLibrary();
+      const imported = await importFile(file, file.name.replace(/\.[^.]+$/, ""), activeBook, activeFolder);
+      if (imported) {
+        const newest = [...repo().lessons].reverse().find(x => x.book===activeBook && x.category===activeFolder);
+        if (newest) selectedLessonId = newest.id;
+        renderLibrary();
+      }
     } catch (err) { alert(err.message || String(err)); }
     e.target.value = "";
   });
+  function replaceCategoryItemsInRepo(newCategoryItems) {
+    const data = repo();
+    const indices = [];
+    data.lessons.forEach((x, idx) => {
+      if (x.book === activeBook && x.category === activeFolder) indices.push(idx);
+    });
+    indices.forEach((repoIdx, i) => {
+      data.lessons[repoIdx] = newCategoryItems[i];
+    });
+  }
+
+  async function reorderCategoryItem(id, dir) {
+    const data = repo();
+    const catItems = data.lessons.filter(x => x.book === activeBook && x.category === activeFolder);
+    const pos = catItems.findIndex(x => x.id === id);
+    const targetPos = pos + dir;
+    if (pos < 0 || targetPos < 0 || targetPos >= catItems.length) return;
+    const [moved] = catItems.splice(pos, 1);
+    catItems.splice(targetPos, 0, moved);
+    replaceCategoryItemsInRepo(catItems);
+    await window.EnglishRepo.saveRepo();
+    renderLibrary();
+  }
+
+  async function moveCategoryItemBefore(dragId, targetId) {
+    const data = repo();
+    const catItems = data.lessons.filter(x => x.book === activeBook && x.category === activeFolder);
+    const fromIdx = catItems.findIndex(x => x.id === dragId);
+    const toIdx = catItems.findIndex(x => x.id === targetId);
+    if (fromIdx < 0 || toIdx < 0 || fromIdx === toIdx) return;
+    const [moved] = catItems.splice(fromIdx, 1);
+    catItems.splice(toIdx, 0, moved);
+    replaceCategoryItemsInRepo(catItems);
+    await window.EnglishRepo.saveRepo();
+    renderLibrary();
+  }
+
+  $("libraryAutoSortBtn")?.addEventListener("click", async () => {
+    const data = repo();
+    const catItems = data.lessons.filter(x => x.book === activeBook && x.category === activeFolder);
+    if (catItems.length <= 1) return;
+    const collator = new Intl.Collator(["zh-CN", "en"], { numeric: true, sensitivity: "base" });
+    catItems.sort((a, b) => collator.compare(a.name, b.name));
+    replaceCategoryItemsInRepo(catItems);
+    // Also sort the full repository globally by book -> folder -> natural name so the bottom dropdown is completely ordered too!
+    data.lessons.sort((a, b) => {
+      const bCmp = collator.compare(a.book || "", b.book || "");
+      if (bCmp !== 0) return bCmp;
+      const fCmp = collator.compare(a.category || "", b.category || "");
+      if (fCmp !== 0) return fCmp;
+      return collator.compare(a.name || "", b.name || "");
+    });
+    await window.EnglishRepo.saveRepo();
+    renderLibrary();
+  });
+
+  $("libraryMoveItemBtn")?.addEventListener("click", async () => {
+    const data = repo();
+    const item = data.lessons.find(x => x.id === selectedLessonId);
+    if (!item) return alert("请先选择要移动的内容项。");
+    const bookList = (data.catalog || []).map(b => b.name).join(" / ");
+    const targetBook = prompt(`请输入目标教材名称（当前：${item.book}）\n可选教材：${bookList}`, item.book);
+    if (!targetBook?.trim()) return;
+    let bookObj = data.catalog.find(b => b.name === targetBook.trim());
+    if (!bookObj) {
+      bookObj = { name: targetBook.trim(), folders: ["默认分类"] };
+      data.catalog.push(bookObj);
+    }
+    const folderList = bookObj.folders.join(" / ");
+    const targetCat = prompt(`请输入目标分类名称（当前：${item.category}）\n该教材下分类：${folderList}`, bookObj.folders[0] || item.category);
+    if (!targetCat?.trim()) return;
+    if (!bookObj.folders.includes(targetCat.trim())) {
+      bookObj.folders.push(targetCat.trim());
+    }
+    item.book = targetBook.trim();
+    item.category = targetCat.trim();
+    activeBook = item.book;
+    activeFolder = item.category;
+    await window.EnglishRepo.saveRepo();
+    renderLibrary();
+  });
+
   $("libraryRenameItemBtn").addEventListener("click", async () => {
     const item = repo().lessons.find(x => x.id===selectedLessonId);
     if (!item) return alert("请先选择内容项。");
@@ -2769,25 +3140,228 @@
     data.lessons = data.lessons.filter(x => x.id!==selectedLessonId);
     selectedLessonId = null; await window.EnglishRepo.saveRepo(); renderLibrary();
   });
-  $("librarySavePasteBtn").addEventListener("click", async () => {
+  let stagingRows = [];
+  let stagingEditable = false;
+  let stagingLayout = "side"; // "side" (左英右中) | "stack" (上英下中)
+
+  function parseRawBilingualText(raw) {
+    const lines = String(raw || "").split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+    if (!lines.length) return [];
+    const matrix = lines.map(line => {
+      if (line.includes("|")) return line.split("|").map(s => s.trim());
+      if (line.includes("\t")) return line.split("\t").map(s => s.trim());
+      return [line];
+    });
+    if (typeof rowsToImport === "function") {
+      const imported = rowsToImport(matrix, "临时识别");
+      if (imported && imported.length) {
+        return imported.map(x => ({ en: x.en || "", zh: x.zh || "" }));
+      }
+    }
+    // Fallback alternating English / Chinese pairing
+    const hasZh = s => /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/u.test(s);
+    const hasEn = s => /[A-Za-z]/.test(s);
+    const out = [];
+    let pendingEn = "";
+    for (const line of lines) {
+      if (hasEn(line) && !hasZh(line)) {
+        if (pendingEn) out.push({ en: pendingEn, zh: "" });
+        pendingEn = line;
+      } else if (hasZh(line) && !hasEn(line)) {
+        if (pendingEn) {
+          out.push({ en: pendingEn, zh: line });
+          pendingEn = "";
+        } else {
+          out.push({ en: "", zh: line });
+        }
+      } else {
+        if (pendingEn) { out.push({ en: pendingEn, zh: "" }); pendingEn = ""; }
+        out.push({ en: line, zh: "" });
+      }
+    }
+    if (pendingEn) out.push({ en: pendingEn, zh: "" });
+    return out.filter(x => x.en || x.zh);
+  }
+
+  function syncStagingFromInputs() {
+    const listEl = $("stagingRowsList");
+    if (!listEl) return;
+    const cards = [...listEl.querySelectorAll("[data-staging-idx]")];
+    if (!cards.length) return;
+    stagingRows = cards.map(card => ({
+      en: card.querySelector('[data-field="en"]')?.value.trim() || "",
+      zh: card.querySelector('[data-field="zh"]')?.value.trim() || ""
+    }));
+  }
+
+  function renderStagingArea() {
+    const container = $("stagingEditorContainer");
+    const listEl = $("stagingRowsList");
+    const headerRow = $("stagingHeaderRow");
+    const countEl = $("stagingPairCount");
+    const sideBtn = $("stagingLayoutSideBtn");
+    const stackBtn = $("stagingLayoutStackBtn");
+    const editBtn = $("stagingEditBtn");
+    const saveBtn = $("stagingSaveBtn");
+
+    sideBtn.className = stagingLayout === "side"
+      ? "rounded-lg bg-indigo-600 text-white px-2.5 py-1.5 text-[11px] font-semibold"
+      : "rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 px-2.5 py-1.5 text-[11px] font-semibold";
+    stackBtn.className = stagingLayout === "stack"
+      ? "rounded-lg bg-indigo-600 text-white px-2.5 py-1.5 text-[11px] font-semibold"
+      : "rounded-lg bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 px-2.5 py-1.5 text-[11px] font-semibold";
+
+    if (!stagingRows.length) {
+      container.classList.add("hidden");
+      return;
+    }
+
+    container.classList.remove("hidden");
+    countEl.textContent = `共识别 ${stagingRows.length} 组英中对照（${stagingEditable ? "正在修改中" : "已锁定预览"}）`;
+    headerRow.classList.toggle("hidden", stagingLayout !== "side");
+
+    if (editBtn) {
+      editBtn.classList.toggle("ring-2", stagingEditable);
+      editBtn.classList.toggle("ring-amber-300", stagingEditable);
+    }
+    if (saveBtn) {
+      saveBtn.disabled = !stagingEditable;
+      saveBtn.className = stagingEditable
+        ? "rounded-xl bg-sky-600 hover:bg-sky-700 text-white px-4 py-2 text-xs font-bold shadow-sm cursor-pointer"
+        : "rounded-xl bg-sky-600/50 text-white px-4 py-2 text-xs font-bold cursor-not-allowed";
+    }
+
+    const gridClass = stagingLayout === "side"
+      ? "grid grid-cols-1 sm:grid-cols-2 gap-2.5"
+      : "grid grid-cols-1 gap-2";
+
+    listEl.innerHTML = stagingRows.map((row, idx) => `
+      <div data-staging-idx="${idx}" class="rounded-xl border ${stagingEditable ? "border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-900" : "border-slate-200 dark:border-slate-700 bg-white/90 dark:bg-slate-900/90"} p-2.5 space-y-2 shadow-xs">
+        <div class="flex items-center justify-between text-[11px] text-slate-400">
+          <span class="font-bold text-indigo-600 dark:text-indigo-400">#${String(idx + 1).padStart(2, "0")}</span>
+          <button type="button" data-del-staging="${idx}" class="text-rose-500 hover:text-rose-700 font-semibold">删除此句</button>
+        </div>
+        <div class="${gridClass}">
+          <div>
+            ${stagingLayout === "stack" ? '<span class="block text-[10px] font-bold text-indigo-600 mb-0.5">英文</span>' : ''}
+            <textarea data-field="en" rows="2" ${stagingEditable ? "" : "readonly"} placeholder="输入英文句子..."
+              class="w-full rounded-lg border ${stagingEditable ? "border-amber-300 bg-amber-50/30 dark:bg-slate-800 focus:ring-2 focus:ring-amber-400" : "border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70"} px-2.5 py-1.5 text-sm font-medium text-slate-800 dark:text-slate-100 focus:outline-none">${esc(row.en)}</textarea>
+          </div>
+          <div>
+            ${stagingLayout === "stack" ? '<span class="block text-[10px] font-bold text-emerald-600 mb-0.5">中文</span>' : ''}
+            <textarea data-field="zh" rows="2" ${stagingEditable ? "" : "readonly"} placeholder="输入中文翻译..."
+              class="w-full rounded-lg border ${stagingEditable ? "border-amber-300 bg-amber-50/30 dark:bg-slate-800 focus:ring-2 focus:ring-amber-400" : "border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70"} px-2.5 py-1.5 text-sm text-slate-600 dark:text-slate-300 focus:outline-none">${esc(row.zh)}</textarea>
+          </div>
+        </div>
+      </div>
+    `).join("");
+
+    listEl.querySelectorAll("[data-del-staging]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (stagingEditable) syncStagingFromInputs();
+        const idx = Number(btn.dataset.delStaging);
+        stagingRows.splice(idx, 1);
+        renderStagingArea();
+      });
+    });
+  }
+
+  $("stagingLayoutSideBtn")?.addEventListener("click", () => {
+    if (stagingEditable) syncStagingFromInputs();
+    stagingLayout = "side";
+    renderStagingArea();
+  });
+
+  $("stagingLayoutStackBtn")?.addEventListener("click", () => {
+    if (stagingEditable) syncStagingFromInputs();
+    stagingLayout = "stack";
+    renderStagingArea();
+  });
+
+  $("libraryRecognizeBtn")?.addEventListener("click", () => {
     const raw = $("libraryPasteInput").value.trim();
-    if (!raw) return alert("请先粘贴英文或双语内容。");
-    let item = repo().lessons.find(x => x.id===selectedLessonId);
+    if (!raw) return alert("请先在文本框中粘贴文章内容。");
+    const parsed = parseRawBilingualText(raw);
+    if (!parsed.length) return alert("未能识别出有效的英文或中文句子，请检查格式。");
+    stagingRows = parsed;
+    stagingEditable = false;
+    $("stagingStatusBadge").textContent = `已识别 ${stagingRows.length} 组（尚未入库，可点击“修改”调整）`;
+    $("stagingStatusBadge").className = "text-[11px] font-bold text-indigo-600 dark:text-indigo-400";
+    renderStagingArea();
+  });
+
+  $("stagingImportFile")?.addEventListener("change", async e => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const parsedRows = await parseImport(file, file.name.replace(/\.[^.]+$/, ""));
+      stagingRows = parsedRows.map(r => ({ en: r.en || "", zh: r.zh || "" }));
+      stagingEditable = false;
+      $("stagingStatusBadge").textContent = `已从「${file.name}」识别 ${stagingRows.length} 组（尚未入库）`;
+      $("stagingStatusBadge").className = "text-[11px] font-bold text-indigo-600 dark:text-indigo-400";
+      renderStagingArea();
+    } catch (err) {
+      alert(err.message || String(err));
+    }
+    e.target.value = "";
+  });
+
+  $("stagingAddPairBtn")?.addEventListener("click", () => {
+    if (stagingEditable) syncStagingFromInputs();
+    stagingRows.push({ en: "", zh: "" });
+    stagingEditable = true;
+    $("stagingStatusBadge").textContent = "已新增一行，请填写后点击“保存”";
+    renderStagingArea();
+  });
+
+  $("stagingEditBtn")?.addEventListener("click", () => {
+    if (!stagingRows.length) return;
+    stagingEditable = true;
+    $("stagingStatusBadge").textContent = "✏️ 修改模式已开启：请直接在框内修改英文或中文，改完点击“保存”";
+    $("stagingStatusBadge").className = "text-[11px] font-bold text-amber-600 dark:text-amber-400";
+    renderStagingArea();
+  });
+
+  $("stagingSaveBtn")?.addEventListener("click", () => {
+    if (!stagingRows.length) return;
+    syncStagingFromInputs();
+    stagingRows = stagingRows.filter(r => r.en || r.zh);
+    stagingEditable = false;
+    $("stagingStatusBadge").textContent = `💾 已保存修改（共 ${stagingRows.length} 组，确认无误后点击“上传到当前内容”）`;
+    $("stagingStatusBadge").className = "text-[11px] font-bold text-sky-600 dark:text-sky-400";
+    renderStagingArea();
+  });
+
+  $("stagingUploadCurrentBtn")?.addEventListener("click", async () => {
+    if (!stagingRows.length) return alert("当前没有可上传的识别内容。");
+    if (stagingEditable) {
+      syncStagingFromInputs();
+      stagingEditable = false;
+    }
+    const valid = stagingRows
+      .map(r => ({ en: r.en.trim(), zh: r.zh.trim() }))
+      .filter(r => r.en);
+    if (!valid.length) return alert("请至少保留一句有效的英文内容再上传。");
+
+    let item = repo().lessons.find(x => x.id === selectedLessonId);
     if (!item) {
-      const name = prompt("当前目录还没有选中的内容项。请输入新内容名称：");
+      const name = prompt("当前目录还没有选中的内容项，请输入要创建的内容名称：");
       if (!name?.trim()) return;
       item = await window.EnglishRepo.addLesson(activeBook, activeFolder, name.trim(), []);
       selectedLessonId = item.id;
     }
-    const lines = raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
-    const parsed = lines.map(line => {
-      const parts = line.includes("|") ? line.split("|") : line.split("\t");
-      return { en: (parts[0]||"").trim(), zh: parts.slice(1).join(" ").trim() };
-    }).filter(x=>x.en);
-    if (!parsed.length) return alert("没有识别到英文内容。");
-    item.sentences = parsed;
+
+    item.sentences = valid;
+    await window.EnglishRepo.saveRepo();
+    if (window.EnglishRepo.getActiveLesson()?.id === item.id) {
+      window.EnglishRepo.activateLesson(item.id, 0);
+    }
     $("libraryPasteInput").value = "";
-    await window.EnglishRepo.saveRepo(); renderLibrary();
+    stagingRows = [];
+    renderStagingArea();
+    $("stagingStatusBadge").textContent = `✅ 已成功上传 ${valid.length} 组双语到「${item.name}」`;
+    $("stagingStatusBadge").className = "text-[11px] font-bold text-emerald-600 dark:text-emerald-400";
+    renderLibrary();
   });
   function speak(text) {
     if (!text || !window.speechSynthesis) return;
@@ -2869,6 +3443,25 @@
   waitForRepo();
 })();
 </script>
+
+
+<div id="importReviewModal" class="hidden fixed inset-0 z-[100] bg-slate-950/60 p-3 sm:p-6 items-center justify-center">
+  <div class="w-full max-w-4xl max-h-[92vh] rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-700 flex flex-col overflow-hidden">
+    <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between gap-3">
+      <div class="min-w-0"><h2 class="text-lg font-bold">检查导入内容</h2><p id="importReviewTitle" class="text-xs text-slate-500 mt-1 truncate"></p></div>
+      <span id="importReviewCount" class="shrink-0 rounded-full bg-indigo-50 text-indigo-700 px-3 py-1 text-xs font-semibold"></span>
+    </div>
+    <div class="px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+      <p class="text-sm text-slate-500">先检查和修改配对。此时还没有保存到内容库。</p>
+      <button id="importReviewAddRow" type="button" class="rounded-lg bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 px-3 py-2 text-xs font-semibold">＋ 添加句子</button>
+    </div>
+    <div id="importReviewList" class="px-4 sm:px-5 pb-4 space-y-3 overflow-y-auto"></div>
+    <div class="p-4 sm:p-5 border-t border-slate-200 dark:border-slate-700 flex justify-end gap-2 bg-slate-50 dark:bg-slate-800/60">
+      <button id="importReviewCancel" type="button" class="rounded-xl border border-slate-300 dark:border-slate-600 px-4 py-2.5 text-sm font-semibold">取消</button>
+      <button id="importReviewConfirm" type="button" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 text-sm font-bold">检查完成，创建内容项</button>
+    </div>
+  </div>
+</div>
 
 </body>
 </html>
