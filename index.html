@@ -361,8 +361,11 @@
           <button id="followModeTab" type="button" role="tab" aria-selected="true" class="rounded-xl px-3 py-3 text-sm font-bold bg-indigo-600 text-white shadow-sm">🎙️ 语音</button>
           <button id="dictationModeTab" type="button" role="tab" aria-selected="false" class="rounded-xl px-3 py-3 text-sm font-bold bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">⌨️ 键盘</button>
         </div>
-        <div id="dictationModeTools" class="hidden mt-2 rounded-xl bg-white/80 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 p-2">
-          <button id="playDictationBtn" type="button" class="rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold px-4 py-2">🔊 播放</button>
+        <div id="dictationModeTools" class="hidden mt-2 rounded-xl bg-white/80 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 p-2 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button id="playDictationBtn" type="button" class="rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold px-4 py-2 cursor-pointer">🔊 播放</button>
+            <span class="text-xs text-slate-500 dark:text-slate-400">快捷键：<kbd class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 font-mono text-[11px] font-semibold text-slate-700 dark:text-slate-200">Shift + R</kbd> 重播句子 · 点击上方单词直接听发音（不中断输入）</span>
+          </div>
         </div>
       </section>
       <!-- 顶部双语播报快捷工具栏 -->
@@ -421,19 +424,32 @@
       <div id="targetEnglishBlock" class="space-y-2.5">
 
 
-        <!-- 目标英语：按单词分组显示，点击单词仍可单独听发音 -->
+        <!-- 目标英语：按单词分组显示，右侧带遮蔽开关 -->
         <div class="space-y-2">
-          
-          <div id="wordCardsContainer" class="p-4 sm:p-6 rounded-2xl bg-slate-50/90 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center gap-2 sm:gap-2.5 min-h-[80px]">
-            <!-- 由 JS 动态渲染目标单词 -->
+          <div class="p-4 sm:p-6 rounded-2xl bg-slate-50/90 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3 min-h-[80px]">
+            <div id="wordCardsContainer" class="flex-1 flex flex-wrap items-center gap-2 sm:gap-2.5">
+              <!-- 由 JS 动态渲染目标单词 -->
+            </div>
+            <button id="toggleMaskEnBtn" type="button" title="遮蔽/显示英文（默写拼写模式：输对一个单词才绿色显示一个）"
+              class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-indigo-50 dark:hover:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 shadow-xs transition cursor-pointer">
+              <span id="toggleMaskEnIcon">👁️</span>
+              <span id="toggleMaskEnText">隐藏英文</span>
+            </button>
           </div>
         </div>
-        <!-- 中文释义卡片 -->
+        <!-- 中文释义卡片：右侧带遮蔽开关 -->
         <div class="px-4 py-3.5 rounded-2xl bg-slate-50/70 dark:bg-slate-800/30 border border-slate-200/60 dark:border-slate-800/80 flex items-center justify-between gap-3">
-          <p id="displayZh" class="text-base sm:text-lg font-medium text-slate-700 dark:text-slate-200"></p>
-          <span id="ttsPhaseTag" class="hidden text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 shrink-0">
-            正在播报...
-          </span>
+          <p id="displayZh" class="flex-1 text-base sm:text-lg font-medium text-slate-700 dark:text-slate-200 transition-all"></p>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="ttsPhaseTag" class="hidden text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 shrink-0">
+              正在播报...
+            </span>
+            <button id="toggleMaskZhBtn" type="button" title="遮蔽/显示中文释义"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-indigo-50 dark:hover:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 shadow-xs transition cursor-pointer">
+              <span id="toggleMaskZhIcon">👁️</span>
+              <span id="toggleMaskZhText">隐藏中文</span>
+            </button>
+          </div>
         </div>
 
         <!-- 逐字母输入 / 识别进度 -->
@@ -600,6 +616,8 @@
         enAccent: "en-US",
         rate: 1.0,
         autoRecordAfterFlow: false, // 默认关闭自动抢麦，播报后高亮提示用户点击大按钮
+        maskEn: false, // 是否遮蔽英文（开启后输对一个单词才绿色显示一个）
+        maskZh: false, // 是否遮蔽中文
         ttsState: "idle", // 'idle' | 'speaking-en' | 'speaking-zh' | 'speaking-word'
         recState: "idle", // 'idle' | 'ready-prompt' | 'recording' | 'evaluated'
         transcript: "",
@@ -654,6 +672,12 @@
         voiceTestBtn: document.getElementById("voiceTestBtn"),
         stopSpeechBtn: document.getElementById("stopSpeechBtn"),
         wordCardsContainer: document.getElementById("wordCardsContainer"),
+        toggleMaskEnBtn: document.getElementById("toggleMaskEnBtn"),
+        toggleMaskEnIcon: document.getElementById("toggleMaskEnIcon"),
+        toggleMaskEnText: document.getElementById("toggleMaskEnText"),
+        toggleMaskZhBtn: document.getElementById("toggleMaskZhBtn"),
+        toggleMaskZhIcon: document.getElementById("toggleMaskZhIcon"),
+        toggleMaskZhText: document.getElementById("toggleMaskZhText"),
         letterInputDisplay: document.getElementById("letterInputDisplay"),
         letterInput: document.getElementById("letterInput"),
         finishLetterInputBtn: document.getElementById("finishLetterInputBtn"),
@@ -1116,8 +1140,8 @@
           showToast("当前浏览器不支持单词语音点读", "error");
           return;
         }
-        if (state.recState === "recording") {
-          showToast("正在录音中，请先结束录音再点读单词", "info");
+        if (recognitionInstance) {
+          showToast("正在麦克风录音中，请先结束录音再点读单词", "info");
           return;
         }
         const token = ++state.sessionToken;
@@ -1128,12 +1152,7 @@
         state.ttsState = "speaking-word";
         renderAll();
         try {
-          const selected = dom.repeatModeSelect ? dom.repeatModeSelect.value : "1";
-          const repeatCount = selected === "until" ? 3 : Math.max(1, Number(selected) || 1);
-          for (let i = 0; i < repeatCount; i++) {
-            if (token !== state.sessionToken) throw new Error("cancelled");
-            await speakText(wordText, state.enAccent, token);
-          }
+          await speakText(wordText, state.enAccent, token);
         } catch (_) {
         } finally {
           if (token === state.sessionToken) {
@@ -1437,39 +1456,115 @@
           state.wordTokens = buildWordTokens(getCurrentSentence().en);
         }
 
-        // 目标英语本身实时逐字母变色：键盘输入与语音识别共用 state.transcript。
-        // 空格和标点不参与比对；正确字母绿色、错误字母红色、未输入部分灰色。
-        const typedChars = Array.from(state.transcript || "").filter(ch => /[a-z0-9']/i.test(ch));
-        let charIndex = 0;
-        dom.wordCardsContainer.innerHTML = state.wordTokens
-          .map((tok, idx) => {
-            const safeWord = escapeHtml(tok.raw);
-            const coloredWord = Array.from(tok.raw).map(ch => {
-              if (/[a-z0-9']/i.test(ch)) {
-                const typed = typedChars[charIndex++];
-                let cls = "text-slate-400 dark:text-slate-500";
-                if (typed !== undefined) cls = typed.toLowerCase() === ch.toLowerCase()
-                  ? "text-emerald-600 dark:text-emerald-400"
-                  : "text-rose-600 dark:text-rose-400 underline decoration-2";
-                return `<span class="${cls}">${escapeHtml(ch)}</span>`;
+        // 遮蔽英文模式（默写/拼写）：
+        // - 未完全拼对的单词遮蔽显示（不泄露字母答案），仅显示占位横线；若当前正在输入的这个单词拼写有误，占位横线变红提示
+        // - 一旦某个单词拼写/识别完全正确，该单词立刻单独以绿色显示出来（一个单词一个单词显示，不会全部显示）
+        if (state.maskEn) {
+          const typedWords = normalizeSpokenWords(state.transcript || "");
+          const rawEndsWithSpace = /\s$/.test(state.transcript || "");
+          // 顺序匹配已输入的单词，找出哪些单词已经完整拼对
+          const revealedSet = new Set();
+          let activeWordIdx = -1;
+          let activeWordHasError = false;
+          let typedCursor = 0;
+
+          state.wordTokens.forEach((tok, idx) => {
+            if (!tok.clean) return;
+            if (typedCursor < typedWords.length) {
+              const candidate = typedWords[typedCursor];
+              const isLastTyped = typedCursor === typedWords.length - 1 && !rawEndsWithSpace;
+              if (candidate === tok.clean) {
+                revealedSet.add(idx);
+                typedCursor += 1;
+              } else if (isLastTyped && tok.clean.startsWith(candidate)) {
+                // 正在拼写当前单词且前缀正确
+                activeWordIdx = idx;
+                typedCursor += 1;
+              } else {
+                // 当前输入的词拼写错误
+                activeWordIdx = idx;
+                activeWordHasError = true;
+                typedCursor += 1;
               }
-              return `<span class="text-slate-500 dark:text-slate-400">${escapeHtml(ch)}</span>`;
-            }).join("");
-            return `<button type="button" data-word-idx="${idx}"
-              title="点击单独听 “${safeWord}” 的发音"
-              class="inline-flex items-center px-1 py-1 rounded-lg text-xl sm:text-2xl font-bold hover:bg-indigo-100 dark:hover:bg-slate-700 transition cursor-pointer select-none">
-              <span>${coloredWord}</span>
-            </button>`;
-          })
-          .join("");
+            }
+          });
+
+          dom.wordCardsContainer.innerHTML = state.wordTokens
+            .map((tok, idx) => {
+              const isRevealed = revealedSet.has(idx) || tok.status === "green";
+              const trailingPunct = (tok.raw.match(/[^a-zA-Z0-9']+$/) || [""])[0];
+              const leadingPunct = (tok.raw.match(/^[^a-zA-Z0-9']+/) || [""])[0];
+
+              if (isRevealed) {
+                return `<button type="button" data-word-idx="${idx}"
+                  title="拼写正确！点击可听发音"
+                  class="word-pop inline-flex items-center px-2 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-600 dark:text-emerald-400 text-xl sm:text-2xl font-bold hover:bg-emerald-100 transition cursor-pointer select-none">
+                  <span>${escapeHtml(tok.raw)}</span>
+                </button>`;
+              }
+
+              const maskLen = Math.max(3, Math.min(10, (tok.clean || tok.raw).length));
+              const maskBars = "—".repeat(Math.ceil(maskLen / 2));
+              const isCurrent = idx === activeWordIdx;
+              const maskStyle = isCurrent && activeWordHasError
+                ? "border-rose-400 bg-rose-50 dark:bg-rose-950/50 text-rose-500 dark:text-rose-400"
+                : isCurrent
+                  ? "border-indigo-400 bg-indigo-50/70 dark:bg-indigo-950/40 text-indigo-400"
+                  : "border-slate-300 dark:border-slate-700 bg-slate-200/70 dark:bg-slate-800 text-slate-400 dark:text-slate-500";
+
+              return `<button type="button" data-word-idx="${idx}"
+                title="已遮蔽（点击可听该词发音提示）"
+                class="inline-flex items-center gap-0.5 px-2.5 py-1 rounded-lg border border-dashed ${maskStyle} text-lg sm:text-xl font-bold tracking-widest hover:border-indigo-400 transition cursor-pointer select-none">
+                ${leadingPunct ? `<span class="text-slate-500">${escapeHtml(leadingPunct)}</span>` : ""}
+                <span>${maskBars}</span>
+                ${trailingPunct ? `<span class="text-slate-500">${escapeHtml(trailingPunct)}</span>` : ""}
+              </button>`;
+            })
+            .join("");
+        } else {
+          // 正常显示模式：目标英语实时逐字母变色（正确绿色、错误红色、未输入灰色）
+          const typedChars = Array.from(state.transcript || "").filter(ch => /[a-z0-9']/i.test(ch));
+          let charIndex = 0;
+          dom.wordCardsContainer.innerHTML = state.wordTokens
+            .map((tok, idx) => {
+              const safeWord = escapeHtml(tok.raw);
+              const coloredWord = Array.from(tok.raw).map(ch => {
+                if (/[a-z0-9']/i.test(ch)) {
+                  const typed = typedChars[charIndex++];
+                  let cls = "text-slate-400 dark:text-slate-500";
+                  if (typed !== undefined) cls = typed.toLowerCase() === ch.toLowerCase()
+                    ? "text-emerald-600 dark:text-emerald-400"
+                    : "text-rose-600 dark:text-rose-400 underline decoration-2";
+                  return `<span class="${cls}">${escapeHtml(ch)}</span>`;
+                }
+                return `<span class="text-slate-500 dark:text-slate-400">${escapeHtml(ch)}</span>`;
+              }).join("");
+              return `<button type="button" data-word-idx="${idx}"
+                title="点击单独听 “${safeWord}” 的发音"
+                class="inline-flex items-center px-1 py-1 rounded-lg text-xl sm:text-2xl font-bold hover:bg-indigo-100 dark:hover:bg-slate-700 transition cursor-pointer select-none">
+                <span>${coloredWord}</span>
+              </button>`;
+            })
+            .join("");
+        }
 
         dom.wordCardsContainer.querySelectorAll("button[data-word-idx]").forEach(btn => {
-          btn.addEventListener("click", () => {
+          btn.addEventListener("mousedown", e => {
+            // 阻止按钮抢走输入框焦点，实现边听边写不中断输入
+            e.preventDefault();
+          });
+          btn.addEventListener("click", e => {
+            e.preventDefault();
             const idx = Number(btn.getAttribute("data-word-idx"));
             const tokenObj = state.wordTokens[idx];
             if (tokenObj) {
+              btn.classList.add("ring-2", "ring-indigo-400");
+              setTimeout(() => btn.classList.remove("ring-2", "ring-indigo-400"), 450);
               const speakable = tokenObj.raw.replace(/^[^a-zA-Z0-9]+|[^a-zA-Z0-9]+$/g, "") || tokenObj.raw;
               speakSingleWord(speakable);
+            }
+            if (dom.letterInput && !dom.letterInput.closest(".hidden")) {
+              dom.letterInput.focus({ preventScroll: true });
             }
           });
         });
@@ -1621,6 +1716,10 @@
           dom.recordGuideDot.className = "w-2 h-2 rounded-full bg-emerald-500";
           dom.recordGuideText.textContent = "点击“开始”朗读；再次点击结束并评估";
         }
+        const isDictationTab = document.getElementById("dictationModeTab")?.getAttribute("aria-selected") === "true";
+        if (isDictationTab) {
+          dom.mainRecordBtn.classList.add("hidden");
+        }
       }
 
       /**
@@ -1638,7 +1737,27 @@
             : "默认练习内容（可从内容库选择教材）";
           dom.activeContentLabel.title = dom.activeContentLabel.textContent;
         }
-        dom.displayZh.textContent = cur.zh;
+        if (state.maskZh) {
+          dom.displayZh.textContent = "••••••••••（中文已遮蔽）";
+          dom.displayZh.className = "flex-1 text-sm sm:text-base font-medium text-slate-400 dark:text-slate-500 select-none";
+        } else {
+          dom.displayZh.textContent = cur.zh;
+          dom.displayZh.className = "flex-1 text-base sm:text-lg font-medium text-slate-700 dark:text-slate-200 transition-all";
+        }
+        if (dom.toggleMaskEnBtn) {
+          dom.toggleMaskEnIcon.textContent = state.maskEn ? "🙈" : "👁️";
+          dom.toggleMaskEnText.textContent = state.maskEn ? "显示英文" : "隐藏英文";
+          dom.toggleMaskEnBtn.className = state.maskEn
+            ? "shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-indigo-300 dark:border-indigo-700 bg-indigo-600 text-white text-xs font-semibold shadow-xs transition cursor-pointer"
+            : "shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-indigo-50 dark:hover:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 shadow-xs transition cursor-pointer";
+        }
+        if (dom.toggleMaskZhBtn) {
+          dom.toggleMaskZhIcon.textContent = state.maskZh ? "🙈" : "👁️";
+          dom.toggleMaskZhText.textContent = state.maskZh ? "显示中文" : "隐藏中文";
+          dom.toggleMaskZhBtn.className = state.maskZh
+            ? "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-indigo-300 dark:border-indigo-700 bg-indigo-600 text-white text-xs font-semibold shadow-xs transition cursor-pointer"
+            : "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-indigo-50 dark:hover:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 shadow-xs transition cursor-pointer";
+        }
 
         // 播报状态指示
         const isSpeaking = state.ttsState !== "idle";
@@ -1717,6 +1836,29 @@
           state.rate = parseFloat(e.target.value) || 1.0;
         });
 
+        dom.toggleMaskEnBtn?.addEventListener("click", () => {
+          state.maskEn = !state.maskEn;
+          renderAll();
+          showToast(
+            state.maskEn
+              ? "已隐藏英文：默写拼写时，每输对一个单词就单独绿色显示一个！"
+              : "已显示完整英文原文",
+            "info"
+          );
+        });
+
+        dom.toggleMaskZhBtn?.addEventListener("click", () => {
+          state.maskZh = !state.maskZh;
+          renderAll();
+        });
+
+        window.addEventListener("practice:set-mask-en", e => {
+          if (typeof e.detail?.mask === "boolean") {
+            state.maskEn = e.detail.mask;
+            renderAll();
+          }
+        });
+
         dom.autoRecordModeBtn.addEventListener("click", () => {
           state.autoRecordAfterFlow = !state.autoRecordAfterFlow;
           renderAll();
@@ -1743,8 +1885,17 @@
         dom.rereadVoiceBtn.addEventListener("click", () => rereadVoiceInput());
         dom.repeatSentenceBtn.addEventListener("click", () => startSentenceRepeat());
 
-        // 键盘空格键快捷键触发开始/停止录音（避免在输入框内误触发）
+        // 快捷键：Shift+R 重播当前句子（支持在输入框打字时直接触发，不打断输入）；空格键触发录音
         document.addEventListener("keydown", e => {
+          if (e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey && (e.code === "KeyR" || e.key === "R" || e.key === "r")) {
+            e.preventDefault();
+            const wasInLetterInput = document.activeElement === dom.letterInput;
+            playSingleOrPair("en");
+            if (wasInLetterInput && dom.letterInput) {
+              dom.letterInput.focus({ preventScroll: true });
+            }
+            return;
+          }
           if (e.code !== "Space") return;
           const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : "";
           if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
@@ -2821,12 +2972,21 @@
     if (inputLabel) inputLabel.textContent = "";
     if (finishBtn) finishBtn.textContent = dictation ? "评估" : "完成";
     if (resultHeading) resultHeading.textContent = dictation ? "本次听写评估结果" : "本次跟读评估结果";
-    
+    window.dispatchEvent(new CustomEvent("practice:set-mask-en", { detail: { mask: dictation } }));
+    if (dictation) {
+      const li = document.getElementById("letterInput");
+      if (li) setTimeout(() => li.focus({ preventScroll: true }), 50);
+    }
   }
 
   followTab.addEventListener("click", () => setMode("follow"));
   dictationTab.addEventListener("click", () => setMode("dictation"));
-  playDictationBtn?.addEventListener("click", () => playEnBtn?.click());
+  playDictationBtn?.addEventListener("mousedown", e => e.preventDefault());
+  playDictationBtn?.addEventListener("click", () => {
+    playEnBtn?.click();
+    const li = document.getElementById("letterInput");
+    if (li) li.focus({ preventScroll: true });
+  });
   setMode("follow");
 })();
 </script>
