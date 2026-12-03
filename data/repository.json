@@ -1,10 +1,34 @@
 {
-  "version": 1,
-  "updatedAt": "2026-12-03T10:10:43.061Z",
+  "version": 2,
+  "updatedAt": "2026-12-03T12:30:41.085Z",
+  "catalog": [
+    {
+      "name": "新概念英语",
+      "folders": [
+        "Lesson 1",
+        "Lesson 2",
+        "Lesson 3",
+        "Lesson 4",
+        "Lesson 5",
+        "Lesson 6",
+        "Lesson 7",
+        "Lesson 16"
+      ]
+    },
+    {
+      "name": "PTE",
+      "folders": [
+        "RA",
+        "WS"
+      ]
+    }
+  ],
   "lessons": [
     {
-      "id": "lesson-mx7dafao-8ntvq3",
-      "name": "新概念英语第2册_第16课",
+      "id": "lesson-mx7j7vul-koo4y3",
+      "book": "新概念英语",
+      "category": "Lesson 16",
+      "name": "A polite request",
       "sentences": [
         {
           "en": "What was the polite request?",
@@ -39,8 +63,8 @@
           "zh": "我在车上发现了这张字条："
         },
         {
-          "en": "'sir, we welcome you to our city. This is a No Parking area. “",
-          "zh": "先生，我们欢迎您来到我们的城市。这里是禁停区。"
+          "en": "'sir, we welcome you to our city. This is a No Parking area.",
+          "zh": "“先生，我们欢迎您来到我们的城市。这里是禁停区。"
         },
         {
           "en": "You will enjoy your stay here if you pay attention to our street signs. This note is only a reminder.'",
