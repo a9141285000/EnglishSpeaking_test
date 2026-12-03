@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-03T12:57:44.372Z",
+  "updatedAt": "2026-12-03T14:46:27.203Z",
   "catalog": [
     {
       "name": "新概念英语",
@@ -13,7 +13,8 @@
         "Lesson 6",
         "Lesson 7",
         "Lesson 16",
-        "Lesson 17"
+        "Lesson 17",
+        "Lesson 18"
       ]
     },
     {
@@ -27,9 +28,10 @@
   "lessons": [
     {
       "id": "lesson-mx7j7vul-koo4y3",
+      "name": "A polite request",
       "book": "新概念英语",
       "category": "Lesson 16",
-      "name": "A polite request",
+      "audioUrl": "",
       "sentences": [
         {
           "en": "What was the polite request?",
@@ -79,9 +81,10 @@
     },
     {
       "id": "lesson-mx7je2d0-0om9r2",
+      "name": "Always young",
       "book": "新概念英语",
       "category": "Lesson 17",
-      "name": "Always young",
+      "audioUrl": "",
       "sentences": [
         {
           "en": "Why doesn't Aunt Jennifer tell anyone how old she is?",
@@ -131,29 +134,31 @@
     },
     {
       "id": "lesson-mx7ju971-xtsdrn",
+      "name": "1.Vertial Reality",
       "book": "PTE",
       "category": "RA",
-      "name": "1.Vertial Reality",
+      "audioUrl": "",
       "sentences": [
         {
-          "en": "Many employers outside of the military cannot comprehend the myriad of acronyms soldiers may initially struggle to stop using in their daily work.",
-          "zh": ""
+          "en": "This time the University is running a series of workshops for final year students on how to do well in interviews.",
+          "zh": "这一次，该大学为最后一年的学生举办了一系列关于如何在面试中表现出色的研讨会"
         },
         {
-          "en": "Some veterans may also struggle to explain how their experience can be applied in a non-military environment.",
-          "zh": ""
+          "en": "These sessions will help participants prepare effectively for and perform at their best during later job interviews.",
+          "zh": "这些课程将帮助参与者有效地准备并在以后的工作面试中发挥出最佳水平"
         },
         {
-          "en": "One potential solution comes in an unlikely form: virtual reality.",
-          "zh": ""
+          "en": "The workshop tutors have an excellent record of success in helping students acquire the positions they desire.",
+          "zh": "工作坊导师在帮助学生获得他们想要的职位方面有着出色的成功记录"
         }
       ]
     },
     {
       "id": "lesson-mx7k6n26-hpfiui",
+      "name": "2.Visit Canada",
       "book": "PTE",
       "category": "RA",
-      "name": "2.Visit Canada",
+      "audioUrl": "",
       "sentences": [
         {
           "en": "The best time to visit Canada is during fall months,",
@@ -178,6 +183,146 @@
         {
           "en": "as a peak season for color changes in Ontario, Quebec, and other regions of the country.",
           "zh": ""
+        }
+      ]
+    },
+    {
+      "id": "lesson-mx7mzx3u-92qnae",
+      "name": "He often does this",
+      "book": "新概念英语",
+      "category": "Lesson 18",
+      "audioUrl": "",
+      "sentences": [
+        {
+          "en": "What had happened to the writer's bag?",
+          "zh": "作家的包怎么了？"
+        },
+        {
+          "en": "After I had had lunch at a village pub, I looked for my bag.",
+          "zh": "我在一家乡村酒吧吃过午饭后，就去找我的包。"
+        },
+        {
+          "en": "I had left it on a chair beside the door and now it wasn't there!",
+          "zh": "我把它放在门旁边的一把椅子上，现在它不在那里了！"
+        },
+        {
+          "en": "As I was looking for it, the landlord came in.",
+          "zh": "当我正在找它的时候，房东进来了。"
+        },
+        {
+          "en": "'Did you have a good meal?' he asked.",
+          "zh": "“你吃得好吗？”他问。"
+        },
+        {
+          "en": "'Yes, thank you,' I answered, 'but I can't pay the bill. I haven't got my bag.'",
+          "zh": "“是的，谢谢你，”我回答说，“但我付不了账单。我没有我的包。”"
+        },
+        {
+          "en": "The landlord smiled and immediately went out.",
+          "zh": "房东笑了，立刻出去了。"
+        },
+        {
+          "en": "In a few minutes he returned with my bag and gave it back to me.",
+          "zh": "几分钟后，他带着我的包回来了，并把它还给了我。"
+        },
+        {
+          "en": "'I'm very sorry,' he said.",
+          "zh": "“我非常抱歉，”他说。"
+        },
+        {
+          "en": "'My dog had taken it into the garden. He often does this!'",
+          "zh": "“我的狗把它叼到花园里去了。它经常这样做！”"
+        }
+      ]
+    },
+    {
+      "id": "lesson-mx7n66px-pe2acy",
+      "name": "test",
+      "book": "新概念英语",
+      "category": "Lesson 1",
+      "audioUrl": "",
+      "sentences": [
+        {
+          "en": "What had happened to the writer's bag?",
+          "zh": "作家的包怎么了？"
+        },
+        {
+          "en": "After I had had lunch at a village pub, I looked for my bag.",
+          "zh": "我在一家乡村酒吧吃过午饭后，就去找我的包。"
+        },
+        {
+          "en": "I had left it on a chair beside the door and now it wasn't there!",
+          "zh": "我把它放在门旁边的一把椅子上，现在它不在那里了！"
+        },
+        {
+          "en": "As I was looking for it, the landlord came in.",
+          "zh": "当我正在找它的时候，房东进来了。"
+        },
+        {
+          "en": "'Did you have a good meal?' he asked.",
+          "zh": "“你吃得好吗？”他问。"
+        },
+        {
+          "en": "'Yes, thank you,' I answered, 'but I can't pay the bill. I haven't got my bag.'",
+          "zh": "“是的，谢谢你，”我回答说，“但我付不了账单。我没有我的包。”"
+        },
+        {
+          "en": "The landlord smiled and immediately went out.",
+          "zh": "房东笑了，立刻出去了。"
+        },
+        {
+          "en": "In a few minutes he returned with my bag and gave it back to me.",
+          "zh": "几分钟后，他带着我的包回来了，并把它还给了我。"
+        },
+        {
+          "en": "'I'm very sorry,' he said.",
+          "zh": "“我非常抱歉，”他说。"
+        },
+        {
+          "en": "'My dog had taken it into the garden. He often does this!'",
+          "zh": "“我的狗把它叼到花园里去了。它经常这样做！”"
+        }
+      ]
+    },
+    {
+      "id": "lesson-mx7nx1x2-g0xy9o",
+      "name": "3.University Workshops",
+      "book": "PTE",
+      "category": "RA",
+      "audioUrl": "",
+      "sentences": [
+        {
+          "en": "This time the University is running a series of workshops for final year students on how to do well in interviews.",
+          "zh": "这一次，该大学为最后一年的学生举办了一系列关于如何在面试中表现出色的研讨会"
+        },
+        {
+          "en": "These sessions will help participants prepare effectively for and perform at their best during later job interviews.",
+          "zh": "这些课程将帮助参与者有效地准备并在以后的工作面试中发挥出最佳水平"
+        },
+        {
+          "en": "The workshop tutors have an excellent record of success in helping students acquire the positions they desire.",
+          "zh": "工作坊导师在帮助学生获得他们想要的职位方面有着出色的成功记录"
+        }
+      ]
+    },
+    {
+      "id": "lesson-mx7nrxmv-da96bc",
+      "name": "4.Flood contrl",
+      "book": "PTE",
+      "category": "RA",
+      "audioUrl": "",
+      "sentences": [
+        {
+          "en": "We've spent a lot of money over the last 70 years on flood control, and it's protected millions of people and has saved us billions of dollars.",
+          "zh": "过去 70 年来，我们在防洪方面投入了大量资金，保护了数百万人的生命，节省了数十亿美元"
+        },
+        {
+          "en": "We've built dams to hold back the waters.",
+          "zh": "我们修建了水坝来拦蓄洪水"
+        },
+        {
+          "en": "We've built levees to keep the water off the people, and we've raised the ones that were originally started in 1718.",
+          "zh": "筑起了防洪堤来保护民众，还加高了 1718 年就开始修建的那些防洪"
         }
       ]
     }
