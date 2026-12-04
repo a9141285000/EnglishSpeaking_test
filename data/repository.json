@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-04T01:41:32.964Z",
+  "updatedAt": "2026-12-04T02:37:54.064Z",
   "catalog": [
     {
       "name": "新概念英语",
@@ -15,7 +15,7 @@
         "Lesson 16",
         "Lesson 17",
         "Lesson 18",
-        "Lesson 19"
+        "第二册"
       ]
     },
     {
@@ -439,11 +439,58 @@
       ]
     },
     {
-      "id": "lesson-mx8bhsqd-m3ndjs",
-      "name": "Sold out",
+      "id": "lesson-mx8dhi1p-qa1f2p",
       "book": "新概念英语",
-      "category": "Lesson 19",
-      "audioUrl": "",
+      "category": "第二册",
+      "name": "18.He ofteb does this",
+      "sentences": [
+        {
+          "en": "What had happened to the writer's bag?",
+          "zh": "作家的包怎么了？"
+        },
+        {
+          "en": "After I had had lunch at a village pub, I looked for my bag.",
+          "zh": "我在一家乡村酒吧吃过午饭后，就去找我的包。"
+        },
+        {
+          "en": "I had left it on a chair beside the door and now it wasn't there!",
+          "zh": "我把它放在门旁边的一把椅子上，现在它不在那里了！"
+        },
+        {
+          "en": "As I was looking for it, the landlord came in.",
+          "zh": "当我正在找它的时候，房东进来了。"
+        },
+        {
+          "en": "'Did you have a good meal?' he asked.",
+          "zh": "“你吃得好吗？”他问。"
+        },
+        {
+          "en": "'Yes, thank you,' I answered, 'but I can't pay the bill. I haven't got my bag.'",
+          "zh": "“是的，谢谢你，”我回答说，“但我付不了账单。我没有我的包。”"
+        },
+        {
+          "en": "The landlord smiled and immediately went out.",
+          "zh": "房东笑了，立刻出去了。"
+        },
+        {
+          "en": "In a few minutes he returned with my bag and gave it back to me.",
+          "zh": "几分钟后，他带着我的包回来了，并把它还给了我。"
+        },
+        {
+          "en": "'I'm very sorry,' he said.",
+          "zh": "“我非常抱歉，”他说。"
+        },
+        {
+          "en": "'My dog had taken it into the garden. He often does this!'",
+          "zh": "“我的狗把它叼到花园里去了。它经常这样做！”"
+        }
+      ]
+    },
+    {
+      "id": "lesson-mx8dfu8l-evdpl0",
+      "book": "新概念英语",
+      "category": "第二册",
+      "name": "19.Sold out",
       "sentences": [
         {
           "en": "When will the writer see the play?",
