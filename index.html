@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>双语跟读与逐词发音评估助手 · v6</title>
+  <title>双语跟读与逐词发音评估助手 · v7</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -139,6 +139,16 @@
             <button id="libraryAddBookBtn" type="button" class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2 py-2 text-xs font-semibold">＋ 新教材</button>
             <button id="libraryAddFolderBtn" type="button" class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2 py-2 text-xs font-semibold">＋ 新分类</button>
           </div>
+          <div class="grid grid-cols-1 gap-2">
+            <button id="libraryPromoteFolderBookBtn" type="button" class="rounded-lg border border-violet-200 text-violet-700 dark:border-violet-900 dark:text-violet-300 px-2 py-1.5 text-[11px] font-semibold">二级→一级（分类提升为教材）</button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="libraryRenameBookBtn" type="button" class="rounded-lg border border-slate-200 dark:border-slate-700 px-2 py-1.5 text-[11px] font-semibold">编辑教材名称</button>
+            <button id="libraryDeleteBookBtn" type="button" class="rounded-lg border border-rose-200 text-rose-600 dark:border-rose-900 px-2 py-1.5 text-[11px] font-semibold">删除教材</button>
+            <button id="libraryRenameFolderBtn" type="button" class="rounded-lg border border-slate-200 dark:border-slate-700 px-2 py-1.5 text-[11px] font-semibold">编辑分类名称</button>
+            <button id="libraryDeleteFolderBtn" type="button" class="rounded-lg border border-rose-200 text-rose-600 dark:border-rose-900 px-2 py-1.5 text-[11px] font-semibold">删除分类</button>
+          </div>
+          <p class="text-[10px] text-slate-400">删除教材或分类时，会先显示影响范围并要求确认；空目录也可以删除。</p>
           <div class="border-t border-slate-200 dark:border-slate-700 pt-3">
             <div class="flex items-center justify-between gap-1 mb-2">
               <h3 class="text-xs font-bold text-slate-600 dark:text-slate-300">三级目录 · 内容列表</h3>
@@ -166,6 +176,8 @@
                 <input id="libraryImportFile" type="file" accept=".xlsx,.xls,.csv,.tsv,.txt" class="hidden"/>
               </label>
               <button id="libraryMoveItemBtn" type="button" class="rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 px-3 py-2 text-xs font-semibold">移动目录</button>
+              <button id="libraryPromoteItemFolderBtn" type="button" class="rounded-xl bg-violet-50 hover:bg-violet-100 dark:bg-violet-950/50 text-violet-700 dark:text-violet-300 px-3 py-2 text-xs font-semibold" title="将三级内容提升为二级分类，原句子保留">三级→二级</button>
+              <button id="libraryPromoteItemBookBtn" type="button" class="rounded-xl bg-violet-50 hover:bg-violet-100 dark:bg-violet-950/50 text-violet-700 dark:text-violet-300 px-3 py-2 text-xs font-semibold" title="将三级内容提升为一级教材，原句子保留">三级→一级</button>
               <button id="libraryRenameItemBtn" type="button" class="rounded-xl bg-slate-100 dark:bg-slate-800 px-3 py-2 text-xs font-semibold">重命名</button>
               <button id="libraryDeleteItemBtn" type="button" class="rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 px-3 py-2 text-xs font-semibold">删除</button>
             </div>
@@ -336,12 +348,20 @@
     <div id="practicePage" class="space-y-5">
     <!-- 核心双语展示与逐词变绿/变红互动卡片 -->
     <main class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-3xl p-5 sm:p-7 shadow-sm space-y-6">
-    <!-- Compact lesson navigation -->
-    <section id="currentLearningNav" class="flex items-center justify-between gap-2 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2.5 shadow-sm">
-      <div class="min-w-0 flex-1">
-        <div id="activeContentLabel" class="text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 truncate">请从内容库选择课程</div>
+    <!-- Compact 3-level cascading lesson selector (一级菜单 / 二级菜单 / 三级菜单) -->
+    <section id="currentLearningNav" class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2.5 shadow-sm">
+      <div class="min-w-0 flex-1 flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <select id="quickBookSelect" aria-label="一级菜单：教材" title="一级菜单：选择教材"
+          class="max-w-[140px] sm:max-w-[180px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-indigo-400 px-2.5 py-1.5 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer truncate"></select>
+        <span class="text-slate-300 dark:text-slate-600 font-bold select-none">/</span>
+        <select id="quickFolderSelect" aria-label="二级菜单：分类" title="二级菜单：选择分类"
+          class="max-w-[140px] sm:max-w-[180px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-indigo-400 px-2.5 py-1.5 text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer truncate"></select>
+        <span class="text-slate-300 dark:text-slate-600 font-bold select-none">/</span>
+        <select id="quickLessonSelect" aria-label="三级菜单：具体内容" title="三级菜单：选择具体内容"
+          class="min-w-[140px] max-w-[220px] sm:max-w-[300px] rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/70 dark:bg-indigo-950/50 hover:border-indigo-500 px-2.5 py-1.5 text-xs sm:text-sm font-bold text-indigo-700 dark:text-indigo-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer truncate"></select>
+        <span id="activeContentLabel" class="hidden"></span>
       </div>
-      <span id="sentenceCounter" class="text-xs font-bold text-indigo-600 dark:text-indigo-300 whitespace-nowrap shrink-0">1 / 1</span>
+      <span id="sentenceCounter" class="text-xs font-bold text-indigo-600 dark:text-indigo-300 whitespace-nowrap shrink-0 px-2 py-1 rounded-lg bg-indigo-50/70 dark:bg-indigo-950/40">1 / 1</span>
     </section>
       <!-- 保留隐藏的兼容节点，避免旧版调试/编辑逻辑影响练习引擎；用户不再使用独立精选句库 -->
       <div class="hidden" aria-hidden="true">
@@ -3034,19 +3054,24 @@
   function ensureCatalog() {
     const data = repo();
     if (!Array.isArray(data.catalog)) data.catalog = [];
-    [
-      { name: "新概念英语", folders: ["Lesson 1","Lesson 2","Lesson 3","Lesson 4","Lesson 5","Lesson 6","Lesson 7"] },
-      { name: "PTE", folders: ["RA","WS"] }
-    ].forEach(def => {
-      let book = data.catalog.find(x => x.name === def.name);
-      if (!book) { book = { name: def.name, folders: [...def.folders] }; data.catalog.push(book); }
-      def.folders.forEach(folder => { if (!book.folders.includes(folder)) book.folders.push(folder); });
-    });
+    // Only seed the starter catalog for a genuinely empty repository.
+    // Do not recreate a built-in book after the user intentionally deletes it.
+    if (!data.catalog.length) {
+      data.catalog.push(
+        { name: "新概念英语", folders: ["Lesson 1","Lesson 2","Lesson 3","Lesson 4","Lesson 5","Lesson 6","Lesson 7"] },
+        { name: "PTE", folders: ["RA","WS"] }
+      );
+    }
     data.lessons.forEach(item => {
-      if (!item.book) item.book = "新概念英语";
-      if (!item.category) item.category = "Lesson 1";
-      const book = data.catalog.find(x => x.name === item.book);
-      if (book && !book.folders.includes(item.category)) book.folders.push(item.category);
+      if (!item.book) item.book = data.catalog[0]?.name || "新概念英语";
+      if (!item.category) item.category = "默认分类";
+      let book = data.catalog.find(x => x.name === item.book);
+      // Recover legacy/orphaned lesson references without dropping their contents.
+      if (!book) {
+        book = { name: item.book, folders: [] };
+        data.catalog.push(book);
+      }
+      if (!book.folders.includes(item.category)) book.folders.push(item.category);
     });
   }
   function renderLibrary() {
@@ -3061,6 +3086,7 @@
     $("libraryFolderSelect").innerHTML = book.folders.map(f => `<option value="${esc(f)}">${esc(f)}</option>`).join("");
     $("libraryFolderSelect").value = activeFolder;
     const items = data.lessons.filter(x => x.book === activeBook && x.category === activeFolder);
+    if (typeof syncQuickCascadingMenu === "function") syncQuickCascadingMenu();
     $("libraryItemCount").textContent = `${items.length} 项`;
     $("libraryCount").textContent = `${data.lessons.length} 个内容`;
     $("libraryItemList").innerHTML = items.length ? items.map((item, idx) =>
@@ -3133,21 +3159,64 @@
         audioPlayer.removeAttribute("src");
         audioPlayer.classList.add("hidden");
       }
-      $("libraryContentPreview").innerHTML = selected.sentences.length ? selected.sentences.map((s,i) =>
-        `<button type="button" data-sentence-index="${i}" data-preview-line="${i}" class="w-full text-left rounded-xl border border-slate-200/80 dark:border-slate-800 hover:border-indigo-300 hover:bg-indigo-50/60 dark:hover:bg-indigo-950/30 p-3 transition">
-          <span class="flex items-start gap-3">
+      $("libraryContentPreview").innerHTML = `
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
+          <span class="text-xs text-slate-500">共 ${selected.sentences.length} 句 · 每句均可独立编辑或删除</span>
+          <button type="button" id="libraryAddSentenceBtn" class="rounded-lg bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 px-3 py-1.5 text-xs font-semibold">＋ 添加英中句子</button>
+        </div>
+        ${selected.sentences.length ? selected.sentences.map((s,i) =>
+        `<div data-preview-line="${i}" class="rounded-xl border border-slate-200/80 dark:border-slate-800 p-3 mb-2">
+          <div class="flex items-start gap-3">
             <span class="text-[11px] font-bold text-indigo-500 pt-0.5 shrink-0">${String(i+1).padStart(2,"0")}</span>
-            <span class="min-w-0 flex-1 grid grid-cols-1 md:grid-cols-2 gap-1.5 md:gap-4">
-              <span class="block text-sm font-semibold text-slate-800 dark:text-slate-100 leading-relaxed">${esc(s.en)}</span>
-              ${s.zh
-                ? `<span class="block text-sm text-slate-600 dark:text-slate-300 leading-relaxed md:border-l md:border-slate-200 dark:md:border-slate-700 md:pl-4">${esc(s.zh)}</span>`
-                : `<span class="block text-xs text-slate-400 italic md:border-l md:border-slate-200 dark:md:border-slate-700 md:pl-4">（无中文翻译）</span>`}
-            </span>
-            <span class="text-indigo-500 text-xs shrink-0 pt-0.5">▶</span>
-          </span>
-        </button>`).join("") : `<p class="text-sm text-slate-400 p-3">此内容项暂无句子。可在下方粘贴内容或导入文件。</p>`;
+            <div class="min-w-0 flex-1 grid grid-cols-1 md:grid-cols-2 gap-1.5 md:gap-4">
+              <button type="button" data-sentence-index="${i}" class="text-left text-sm font-semibold text-slate-800 dark:text-slate-100 leading-relaxed hover:text-indigo-600">${esc(s.en)}</button>
+              <span class="block text-sm text-slate-600 dark:text-slate-300 leading-relaxed md:border-l md:border-slate-200 dark:md:border-slate-700 md:pl-4">${s.zh ? esc(s.zh) : '<span class="text-xs text-slate-400 italic">（无中文翻译）</span>'}</span>
+            </div>
+            <div class="flex gap-1 shrink-0">
+              <button type="button" data-edit-sentence="${i}" class="rounded-md bg-slate-100 dark:bg-slate-800 px-2 py-1 text-[11px] font-semibold">编辑</button>
+              <button type="button" data-delete-sentence="${i}" class="rounded-md bg-rose-50 text-rose-600 dark:bg-rose-950/40 px-2 py-1 text-[11px] font-semibold">删除</button>
+            </div>
+          </div>
+        </div>`).join("") : `<p class="text-sm text-slate-400 p-3">此内容项暂无句子。你可以点击“添加英中句子”，或在下方粘贴内容或导入文件。</p>`}`;
       $("libraryContentPreview").querySelectorAll("[data-sentence-index]").forEach(btn => {
         btn.addEventListener("click", () => startPractice(selected.id, Number(btn.dataset.sentenceIndex)));
+      });
+      $("libraryContentPreview").querySelectorAll("[data-edit-sentence]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const idx = Number(btn.dataset.editSentence);
+          const item = repo().lessons.find(x => x.id === selected.id);
+          const sentence = item?.sentences?.[idx];
+          if (!sentence) return;
+          const en = prompt("修改英文句子：", sentence.en);
+          if (en === null) return;
+          if (!en.trim()) return alert("英文句子不能为空。");
+          const zh = prompt("修改中文翻译（可以留空）：", sentence.zh || "");
+          if (zh === null) return;
+          sentence.en = en.trim(); sentence.zh = zh.trim();
+          await window.EnglishRepo.saveRepo(); renderLibrary();
+        });
+      });
+      $("libraryContentPreview").querySelectorAll("[data-delete-sentence]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const idx = Number(btn.dataset.deleteSentence);
+          const item = repo().lessons.find(x => x.id === selected.id);
+          const sentence = item?.sentences?.[idx];
+          if (!sentence) return;
+          if (!confirm(`确定删除第 ${idx+1} 句吗？\n${sentence.en}`)) return;
+          item.sentences.splice(idx, 1);
+          await window.EnglishRepo.saveRepo(); renderLibrary();
+        });
+      });
+      $("libraryAddSentenceBtn")?.addEventListener("click", async () => {
+        const item = repo().lessons.find(x => x.id === selected.id);
+        if (!item) return;
+        const en = prompt("请输入英文句子：");
+        if (en === null) return;
+        if (!en.trim()) return alert("英文句子不能为空。");
+        const zh = prompt("请输入中文翻译（可以留空）：", "");
+        if (zh === null) return;
+        item.sentences.push({ en: en.trim(), zh: zh.trim() });
+        await window.EnglishRepo.saveRepo(); renderLibrary();
       });
     } else {
       selectedLessonId = null;
@@ -3185,6 +3254,86 @@
     book.folders.push(name.trim()); activeFolder = name.trim(); selectedLessonId = null;
     await window.EnglishRepo.saveRepo(); renderLibrary();
   });
+  $("libraryRenameBookBtn")?.addEventListener("click", async () => {
+    const data = repo();
+    const book = data.catalog.find(x => x.name === activeBook);
+    if (!book) return alert("请先选择一级教材目录。");
+    const name = prompt("修改一级教材名称：", book.name);
+    if (name === null || !name.trim()) return;
+    const next = name.trim();
+    if (data.catalog.some(x => x !== book && x.name.toLowerCase() === next.toLowerCase())) return alert("教材名称已存在。");
+    const old = book.name;
+    book.name = next;
+    data.lessons.forEach(item => { if (item.book === old) item.book = next; });
+    activeBook = next;
+    await window.EnglishRepo.saveRepo(); renderLibrary();
+  });
+
+  $("libraryDeleteBookBtn")?.addEventListener("click", async () => {
+    const data = repo();
+    const book = data.catalog.find(x => x.name === activeBook);
+    if (!book) return alert("请先选择一级教材目录。");
+    const affected = data.lessons.filter(x => x.book === book.name);
+    const sentenceCount = affected.reduce((n, x) => n + (x.sentences?.length || 0), 0);
+    const message = affected.length
+      ? `教材「${book.name}」包含 ${book.folders.length} 个分类、${affected.length} 个内容项、${sentenceCount} 条英中句子。\\n删除教材将同时永久删除这些内容。\\n确定继续吗？`
+      : `教材「${book.name}」目前为空。确定删除这个空教材目录吗？`;
+    if (!confirm(message)) return;
+    data.lessons = data.lessons.filter(x => x.book !== book.name);
+    data.catalog = data.catalog.filter(x => x !== book);
+    if (selectedLessonId && !data.lessons.some(x => x.id === selectedLessonId)) selectedLessonId = null;
+    activeBook = data.catalog[0]?.name || "";
+    activeFolder = data.catalog[0]?.folders?.[0] || "";
+    await window.EnglishRepo.saveRepo(); renderLibrary();
+  });
+
+  $("libraryRenameFolderBtn")?.addEventListener("click", async () => {
+    const data = repo();
+    const book = data.catalog.find(x => x.name === activeBook);
+    if (!book || !activeFolder) return alert("请先选择二级分类目录。");
+    const name = prompt("修改二级分类名称：", activeFolder);
+    if (name === null || !name.trim()) return;
+    const next = name.trim();
+    if (book.folders.some(x => x !== activeFolder && x.toLowerCase() === next.toLowerCase())) return alert("该分类名称已存在。");
+    const old = activeFolder;
+    book.folders = book.folders.map(x => x === old ? next : x);
+    data.lessons.forEach(item => { if (item.book === activeBook && item.category === old) item.category = next; });
+    activeFolder = next;
+    await window.EnglishRepo.saveRepo(); renderLibrary();
+  });
+
+  $("libraryDeleteFolderBtn")?.addEventListener("click", async () => {
+    const data = repo();
+    const book = data.catalog.find(x => x.name === activeBook);
+    if (!book || !activeFolder) return alert("请先选择二级分类目录。");
+    const affected = data.lessons.filter(x => x.book === activeBook && x.category === activeFolder);
+    const sentenceCount = affected.reduce((n, x) => n + (x.sentences?.length || 0), 0);
+    const message = affected.length
+      ? `分类「${activeFolder}」包含 ${affected.length} 个内容项、${sentenceCount} 条英中句子。\\n删除分类将同时永久删除这些内容。\\n确定继续吗？`
+      : `分类「${activeFolder}」目前为空。确定删除这个空分类目录吗？`;
+    if (!confirm(message)) return;
+    data.lessons = data.lessons.filter(x => !(x.book === activeBook && x.category === activeFolder));
+    book.folders = book.folders.filter(x => x !== activeFolder);
+    if (selectedLessonId && !data.lessons.some(x => x.id === selectedLessonId)) selectedLessonId = null;
+    activeFolder = book.folders[0] || "";
+    await window.EnglishRepo.saveRepo(); renderLibrary();
+  });
+
+  $("libraryPromoteFolderBookBtn")?.addEventListener("click", async () => {
+    const data = repo();
+    const sourceBook = data.catalog.find(x => x.name === activeBook);
+    if (!sourceBook || !activeFolder) return alert("请先选择要提升的二级分类。");
+    const newBookName = activeFolder;
+    if (data.catalog.some(x => x.name.toLowerCase() === newBookName.toLowerCase())) return alert(`一级教材「${newBookName}」已经存在，请先重命名其中一个目录。`);
+    const children = data.lessons.filter(x => x.book === activeBook && x.category === activeFolder);
+    if (!confirm(`将二级分类「${activeBook} / ${activeFolder}」提升为一级教材「${newBookName}」？\\n会将该分类下的 ${children.length} 个内容项及其全部句子一起移动到新教材的「默认分类」中。`)) return;
+    data.catalog.push({ name: newBookName, folders: ["默认分类"] });
+    children.forEach(item => { item.book = newBookName; item.category = "默认分类"; });
+    sourceBook.folders = sourceBook.folders.filter(x => x !== activeFolder);
+    activeBook = newBookName; activeFolder = "默认分类";
+    await window.EnglishRepo.saveRepo(); renderLibrary();
+  });
+
   $("libraryNewItemBtn").addEventListener("click", async () => {
     const name = prompt("请输入内容名称，例如：Lesson 1 Text 1 / RA_1.virtual / WS.XXXX");
     if (!name?.trim()) return;
@@ -3266,25 +3415,53 @@
     const item = data.lessons.find(x => x.id === selectedLessonId);
     if (!item) return alert("请先选择要移动的内容项。");
     const bookList = (data.catalog || []).map(b => b.name).join(" / ");
-    const targetBook = prompt(`请输入目标教材名称（当前：${item.book}）\n可选教材：${bookList}`, item.book);
+    const targetBook = prompt(`请输入目标一级教材名称（当前：${item.book}）\n可选教材：${bookList}\n也可以输入新教材名称`, item.book);
     if (!targetBook?.trim()) return;
-    let bookObj = data.catalog.find(b => b.name === targetBook.trim());
+    const bookName = targetBook.trim();
+    let bookObj = data.catalog.find(b => b.name.toLowerCase() === bookName.toLowerCase());
+    const folderList = bookObj?.folders?.join(" / ") || "（新教材将自动创建默认分类）";
+    const targetCat = prompt(`请输入目标二级分类名称（当前：${item.category}）\n目标教材「${bookName}」下分类：${folderList}`, bookObj?.folders?.[0] || "默认分类");
+    if (!targetCat?.trim()) return;
     if (!bookObj) {
-      bookObj = { name: targetBook.trim(), folders: ["默认分类"] };
+      bookObj = { name: bookName, folders: [] };
       data.catalog.push(bookObj);
     }
-    const folderList = bookObj.folders.join(" / ");
-    const targetCat = prompt(`请输入目标分类名称（当前：${item.category}）\n该教材下分类：${folderList}`, bookObj.folders[0] || item.category);
-    if (!targetCat?.trim()) return;
-    if (!bookObj.folders.includes(targetCat.trim())) {
-      bookObj.folders.push(targetCat.trim());
-    }
-    item.book = targetBook.trim();
+    if (!bookObj.folders.includes(targetCat.trim())) bookObj.folders.push(targetCat.trim());
+    item.book = bookObj.name;
     item.category = targetCat.trim();
     activeBook = item.book;
     activeFolder = item.category;
     await window.EnglishRepo.saveRepo();
     renderLibrary();
+  });
+
+  $("libraryPromoteItemFolderBtn")?.addEventListener("click", async () => {
+    const data = repo();
+    const item = data.lessons.find(x => x.id === selectedLessonId);
+    if (!item) return alert("请先选择三级内容项。");
+    const folderName = item.name;
+    const book = data.catalog.find(x => x.name === item.book);
+    if (!book) return alert("找不到所属教材目录。");
+    if (book.folders.some(x => x.toLowerCase() === folderName.toLowerCase())) return alert(`同名分类「${folderName}」已经存在，请先重命名内容项。`);
+    if (!confirm(`将三级内容「${item.name}」提升为二级分类「${folderName}」？\\n原内容会保留在新分类下，并改名为「正文」；所有英中句子和音频地址都会保留。`)) return;
+    book.folders.push(folderName);
+    item.category = folderName;
+    item.name = "正文";
+    activeBook = item.book; activeFolder = folderName;
+    await window.EnglishRepo.saveRepo(); renderLibrary();
+  });
+
+  $("libraryPromoteItemBookBtn")?.addEventListener("click", async () => {
+    const data = repo();
+    const item = data.lessons.find(x => x.id === selectedLessonId);
+    if (!item) return alert("请先选择三级内容项。");
+    const bookName = item.name;
+    if (data.catalog.some(x => x.name.toLowerCase() === bookName.toLowerCase())) return alert(`同名一级教材「${bookName}」已经存在，请先重命名内容项。`);
+    if (!confirm(`将三级内容「${item.name}」提升为一级教材「${bookName}」？\\n会自动创建「默认分类」，原内容改名为「正文」，所有英中句子和音频地址都会完整保留。`)) return;
+    data.catalog.push({ name: bookName, folders: ["默认分类"] });
+    item.book = bookName; item.category = "默认分类"; item.name = "正文";
+    activeBook = bookName; activeFolder = "默认分类";
+    await window.EnglishRepo.saveRepo(); renderLibrary();
   });
 
   $("libraryRenameItemBtn").addEventListener("click", async () => {
@@ -3598,9 +3775,106 @@
     setPage("practice");
     $("practicePage").scrollIntoView({ behavior:"smooth", block:"start" });
   }
+  const quickBookSelect = $("quickBookSelect");
+  const quickFolderSelect = $("quickFolderSelect");
+  const quickLessonSelect = $("quickLessonSelect");
+
+  function syncQuickCascadingMenu(preferredBook, preferredFolder, preferredLessonId) {
+    if (!quickBookSelect || !quickFolderSelect || !quickLessonSelect) return;
+    const data = repo();
+    ensureCatalog();
+    const books = data.catalog || [];
+    const current = window.EnglishRepo?.getActiveLesson?.();
+
+    const targetBook = preferredBook
+      || current?.book
+      || books[0]?.name
+      || "新概念英语";
+
+    quickBookSelect.innerHTML = books
+      .map(b => `<option value="${esc(b.name)}">${esc(b.name)}</option>`)
+      .join("");
+    if (books.some(b => b.name === targetBook)) {
+      quickBookSelect.value = targetBook;
+    }
+
+    const bookObj = books.find(b => b.name === quickBookSelect.value) || { folders: [] };
+    const folders = bookObj.folders || [];
+    const targetFolder = preferredFolder
+      || (current?.book === quickBookSelect.value ? current?.category : null)
+      || folders[0]
+      || "";
+
+    quickFolderSelect.innerHTML = folders
+      .map(f => `<option value="${esc(f)}">${esc(f)}</option>`)
+      .join("");
+    if (folders.includes(targetFolder)) {
+      quickFolderSelect.value = targetFolder;
+    }
+
+    const lessonsInFolder = data.lessons.filter(
+      x => x.book === quickBookSelect.value && x.category === quickFolderSelect.value
+    );
+
+    if (!lessonsInFolder.length) {
+      quickLessonSelect.innerHTML = `<option value="">（此分类暂无内容）</option>`;
+      quickLessonSelect.value = "";
+      return;
+    }
+
+    quickLessonSelect.innerHTML = lessonsInFolder
+      .map(item => `<option value="${esc(item.id)}">${esc(item.name)} (${item.sentences.length}句)</option>`)
+      .join("");
+
+    const targetId = preferredLessonId
+      || (lessonsInFolder.some(x => x.id === current?.id) ? current.id : lessonsInFolder[0].id);
+    quickLessonSelect.value = targetId;
+  }
+
+  quickBookSelect?.addEventListener("change", () => {
+    const chosenBook = quickBookSelect.value;
+    const bookObj = repo().catalog.find(b => b.name === chosenBook);
+    const firstFolder = bookObj?.folders?.[0] || "";
+    syncQuickCascadingMenu(chosenBook, firstFolder, null);
+    const firstLesson = repo().lessons.find(
+      x => x.book === chosenBook && x.category === firstFolder
+    );
+    if (firstLesson && firstLesson.sentences?.length) {
+      window.EnglishRepo.activateLesson(firstLesson.id, 0);
+    } else if (firstLesson) {
+      window.EnglishRepo.activateLesson(firstLesson.id, 0);
+    }
+  });
+
+  quickFolderSelect?.addEventListener("change", () => {
+    const chosenBook = quickBookSelect.value;
+    const chosenFolder = quickFolderSelect.value;
+    syncQuickCascadingMenu(chosenBook, chosenFolder, null);
+    const firstLesson = repo().lessons.find(
+      x => x.book === chosenBook && x.category === chosenFolder
+    );
+    if (firstLesson) {
+      window.EnglishRepo.activateLesson(firstLesson.id, 0);
+    }
+  });
+
+  quickLessonSelect?.addEventListener("change", () => {
+    const chosenId = quickLessonSelect.value;
+    if (!chosenId) return;
+    window.EnglishRepo.activateLesson(chosenId, 0);
+  });
+
+  window.addEventListener("repository:load-sentences", () => {
+    syncQuickCascadingMenu();
+  });
+
   const waitForRepo = () => {
-    if (window.EnglishRepo?.getRepo?.()?.catalog?.length) renderLibrary();
-    else setTimeout(waitForRepo, 150);
+    if (window.EnglishRepo?.getRepo?.()?.catalog?.length) {
+      renderLibrary();
+      syncQuickCascadingMenu();
+    } else {
+      setTimeout(waitForRepo, 150);
+    }
   };
   waitForRepo();
 })();
