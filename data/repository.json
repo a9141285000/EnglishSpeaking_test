@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-04T01:28:20.619Z",
+  "updatedAt": "2026-12-04T01:41:32.964Z",
   "catalog": [
     {
       "name": "新概念英语",
@@ -14,7 +14,8 @@
         "Lesson 7",
         "Lesson 16",
         "Lesson 17",
-        "Lesson 18"
+        "Lesson 18",
+        "Lesson 19"
       ]
     },
     {
@@ -328,9 +329,10 @@
     },
     {
       "id": "lesson-mx8apnn8-aikssg",
+      "name": "5.Your tutor",
       "book": "PTE",
       "category": "RA",
-      "name": "5.Your tutor",
+      "audioUrl": "",
       "sentences": [
         {
           "en": "Your tutor helps you",
@@ -368,9 +370,10 @@
     },
     {
       "id": "lesson-mx8avak1-trhmtt",
+      "name": "6.Agricultural problem",
       "book": "PTE",
       "category": "RA",
-      "name": "6.Agricultural problem",
+      "audioUrl": "",
       "sentences": [
         {
           "en": "due to climate change of normal weather,",
@@ -408,9 +411,10 @@
     },
     {
       "id": "lesson-mx8b0dw0-hfk0bz",
+      "name": "7.Cognitive growth",
       "book": "PTE",
       "category": "RA",
-      "name": "7.Cognitive growth",
+      "audioUrl": "",
       "sentences": [
         {
           "en": "Efficiency is not your friend when it comes to cognitive growth.",
@@ -431,6 +435,79 @@
         {
           "en": "in the one you were engaging in.",
           "zh": "在你之前一直从事的那项活动中。"
+        }
+      ]
+    },
+    {
+      "id": "lesson-mx8bhsqd-m3ndjs",
+      "name": "Sold out",
+      "book": "新概念英语",
+      "category": "Lesson 19",
+      "audioUrl": "",
+      "sentences": [
+        {
+          "en": "When will the writer see the play?",
+          "zh": "作者什么时候会看这部戏？"
+        },
+        {
+          "en": "'The play may begin at any moment,' I said.",
+          "zh": "“这出戏随时都可能开始，”我说。"
+        },
+        {
+          "en": "'It may have begun already,' Susan answered.",
+          "zh": "“可能已经开始了，”苏珊回答说。"
+        },
+        {
+          "en": "I hurried to the ticket office.",
+          "zh": "我赶紧跑到售票处。"
+        },
+        {
+          "en": "'May I have two tickets please?' I asked.",
+          "zh": "“请给我两张票好吗？”我问道。"
+        },
+        {
+          "en": "'I'm sorry, we've sold out,' the girl said.",
+          "zh": "“对不起，票已经卖完了，”那个女孩说。"
+        },
+        {
+          "en": "'What a pity!' Susan exclaimed.",
+          "zh": "“真可惜！”苏珊惊呼道。"
+        },
+        {
+          "en": "Just then, a man hurried to the ticket office.",
+          "zh": "就在那时，一个男人匆匆跑到售票处。"
+        },
+        {
+          "en": "'Can I return these two tickets?' he asked.",
+          "zh": "“我能退这两张票吗？”他问道。"
+        },
+        {
+          "en": "'Certainly,' the girl said.",
+          "zh": "“当然可以，”那个女孩说。"
+        },
+        {
+          "en": "I went back to the ticket office at once.",
+          "zh": "我立刻回到了售票处。"
+        },
+        {
+          "en": "'Could I have those two tickets please?' I asked.",
+          "zh": "“我能要那两张票吗？”我问道。"
+        },
+        {
+          "en": "'Certainly,' the girl said,",
+          "zh": "“当然可以，”那个女孩说，"
+        },
+        {
+          "en": "'but they're for next Wednesday's performance.",
+          "zh": "“但那是下周三演出的票。"
+        },
+        {
+          "en": "Do you still want them?'",
+          "zh": "你还要吗？”"
+        },
+        {
+          "en": "'I might as well have them,' I said sadly.",
+          "zh": "“我还是把它们拿走吧，”我伤心地说。"
         }
       ]
     }
