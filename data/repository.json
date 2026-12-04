@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-03T14:46:27.203Z",
+  "updatedAt": "2026-12-04T01:28:20.619Z",
   "catalog": [
     {
       "name": "新概念英语",
@@ -323,6 +323,114 @@
         {
           "en": "We've built levees to keep the water off the people, and we've raised the ones that were originally started in 1718.",
           "zh": "筑起了防洪堤来保护民众，还加高了 1718 年就开始修建的那些防洪"
+        }
+      ]
+    },
+    {
+      "id": "lesson-mx8apnn8-aikssg",
+      "book": "PTE",
+      "category": "RA",
+      "name": "5.Your tutor",
+      "sentences": [
+        {
+          "en": "Your tutor helps you",
+          "zh": "你的导师帮助你"
+        },
+        {
+          "en": "make the most of your time at university",
+          "zh": "充分利用你在大学的时间"
+        },
+        {
+          "en": "by giving you guidance and support along the way.",
+          "zh": "通过在这个过程中给你指导和支持。"
+        },
+        {
+          "en": "All new students are allocated a personal tutor",
+          "zh": "所有新生都会被分配一名私人导师"
+        },
+        {
+          "en": "who will encourage you",
+          "zh": "这位导师将鼓励你"
+        },
+        {
+          "en": "to get the most out of your course,",
+          "zh": "充分利用你的课程（学习资源），"
+        },
+        {
+          "en": "direct you to other sources of support",
+          "zh": "引导你找到其他支持资源"
+        },
+        {
+          "en": "and help you achieve your goals.",
+          "zh": "并帮助你实现你的目标。"
+        }
+      ]
+    },
+    {
+      "id": "lesson-mx8avak1-trhmtt",
+      "book": "PTE",
+      "category": "RA",
+      "name": "6.Agricultural problem",
+      "sentences": [
+        {
+          "en": "due to climate change of normal weather,",
+          "zh": "由于正常天气的气候变化，"
+        },
+        {
+          "en": "water depletion",
+          "zh": "水资源枯竭"
+        },
+        {
+          "en": "and the collapse of soil",
+          "zh": "以及土壤的崩坏，"
+        },
+        {
+          "en": "have become big problems",
+          "zh": "已经变成了严重的问题"
+        },
+        {
+          "en": "in all parts of the world.",
+          "zh": "在世界各地。"
+        },
+        {
+          "en": "Many are now focusing on",
+          "zh": "现在许多人正把重点放在"
+        },
+        {
+          "en": "ethics and family farming",
+          "zh": "道德规范和家庭农业上"
+        },
+        {
+          "en": "as a way to combat these issues.",
+          "zh": "把它们作为应对这些问题的一种方式。"
+        }
+      ]
+    },
+    {
+      "id": "lesson-mx8b0dw0-hfk0bz",
+      "book": "PTE",
+      "category": "RA",
+      "name": "7.Cognitive growth",
+      "sentences": [
+        {
+          "en": "Efficiency is not your friend when it comes to cognitive growth.",
+          "zh": "效率并不是你的朋友，当谈到认知能力的发展时。"
+        },
+        {
+          "en": "In order to keep our brains making new connections and keep them active,",
+          "zh": "为了让我们的大脑不断建立新的联系，并保持它们活跃，"
+        },
+        {
+          "en": "you need to keep moving on to another challenging activity",
+          "zh": "你需要继续转向另一项具有挑战性的活动，"
+        },
+        {
+          "en": "as soon as you reach the point of mastery",
+          "zh": "一旦你达到熟练掌握的程度，"
+        },
+        {
+          "en": "in the one you were engaging in.",
+          "zh": "在你之前一直从事的那项活动中。"
         }
       ]
     }
