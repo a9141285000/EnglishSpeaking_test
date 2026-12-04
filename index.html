@@ -21,6 +21,9 @@
       #voiceSettingsRow { width: 100%; justify-content: flex-end; }
       #autoRecordModeBtn { margin-left: auto; }
     }
+    #targetEnglishBlock { display: flex; flex-direction: column; }
+    #toggleBilingualVisibilityBtn { flex: 0 0 auto; }
+    #finishCurrentSentenceBtn { min-width: 104px; }
     #recognizedTranscript { min-height: 1.2em; }
     #repeatStatus, #openKeyboardModeBtn, #stopSpeechBtn { display: none !important; }
     html, body, #practicePage, #targetEnglishBlock, #letterInput { overflow-anchor: none; }
@@ -444,31 +447,15 @@
       <div id="targetEnglishBlock" class="space-y-2.5">
 
 
-        <!-- 目标英语：按单词分组显示，右侧带遮蔽开关 -->
-        <div class="space-y-2">
-          <div class="p-4 sm:p-6 rounded-2xl bg-slate-50/90 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-3 min-h-[80px]">
-            <div id="wordCardsContainer" class="flex-1 flex flex-wrap items-center gap-2 sm:gap-2.5">
-              <!-- 由 JS 动态渲染目标单词 -->
-            </div>
-            <button id="toggleMaskEnBtn" type="button" title="遮蔽/显示英文（默写拼写模式：输对一个单词才绿色显示一个）"
-              class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-indigo-50 dark:hover:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 shadow-xs transition cursor-pointer">
-              <span id="toggleMaskEnIcon">👁️</span>
-              <span id="toggleMaskEnText">隐藏英文</span>
-            </button>
-          </div>
-        </div>
-        <!-- 中文释义卡片：右侧带遮蔽开关 -->
-        <div class="px-4 py-3.5 rounded-2xl bg-slate-50/70 dark:bg-slate-800/30 border border-slate-200/60 dark:border-slate-800/80 flex items-center justify-between gap-3">
+        <!-- 中文在上：默认完整显示 -->
+        <div class="px-4 py-3.5 rounded-2xl bg-slate-50/70 dark:bg-slate-800/30 border border-slate-200/60 dark:border-slate-800/80 flex items-center gap-3">
           <p id="displayZh" class="flex-1 text-base sm:text-lg font-medium text-slate-700 dark:text-slate-200 transition-all"></p>
-          <div class="flex items-center gap-2 shrink-0">
-            <span id="ttsPhaseTag" class="hidden text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 shrink-0">
-              正在播报...
-            </span>
-            <button id="toggleMaskZhBtn" type="button" title="遮蔽/显示中文释义"
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-indigo-50 dark:hover:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 shadow-xs transition cursor-pointer">
-              <span id="toggleMaskZhIcon">👁️</span>
-              <span id="toggleMaskZhText">隐藏中文</span>
-            </button>
+          <span id="ttsPhaseTag" class="hidden text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 shrink-0">正在播报...</span>
+        </div>
+        <!-- 英文在下：默认完整显示 -->
+        <div class="p-4 sm:p-6 rounded-2xl bg-slate-50/90 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-800 flex items-center gap-3 min-h-[80px]">
+          <div id="wordCardsContainer" class="flex-1 flex flex-wrap items-center gap-2 sm:gap-2.5">
+            <!-- 由 JS 动态渲染目标单词 -->
           </div>
         </div>
 
@@ -513,9 +500,11 @@
             <span id="mainRecordBtnText">开始</span>
           </button>
 
-          <button id="rereadVoiceBtn" type="button"
-            class="px-5 py-3.5 rounded-xl bg-indigo-100 hover:bg-indigo-200 dark:bg-indigo-950 dark:hover:bg-indigo-900 text-indigo-700 dark:text-indigo-300 font-semibold text-sm transition cursor-pointer">
-            ↻ 重读
+          <button id="toggleBilingualVisibilityBtn" type="button" aria-label="隐藏英文和中文" title="同时显示 / 隐藏英文与中文"
+            class="w-11 h-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-indigo-50 dark:hover:bg-slate-800 text-lg transition cursor-pointer">👁️</button>
+          <button id="finishCurrentSentenceBtn" type="button"
+            class="px-5 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.985] text-white font-bold text-sm shadow-md transition cursor-pointer">
+            ✓ 完成
           </button>
 
           <button id="openKeyboardModeBtn" type="button" class="hidden" aria-hidden="true">键盘</button>
@@ -652,6 +641,10 @@
       let repeatInputMode = "voice";
       let availableVoices = [];
       let toastTimer = null;
+      // 每次从文章第一句开始时建立一次完整学习进度；只有按“完成”逐句走到末句才计一次。
+      let completionLessonId = null;
+      let completionProgress = -1;
+      let articleCompletionRecorded = false;
 
       // DOM 元素引用
       const dom = {
@@ -692,12 +685,8 @@
         voiceTestBtn: document.getElementById("voiceTestBtn"),
         stopSpeechBtn: document.getElementById("stopSpeechBtn"),
         wordCardsContainer: document.getElementById("wordCardsContainer"),
-        toggleMaskEnBtn: document.getElementById("toggleMaskEnBtn"),
-        toggleMaskEnIcon: document.getElementById("toggleMaskEnIcon"),
-        toggleMaskEnText: document.getElementById("toggleMaskEnText"),
-        toggleMaskZhBtn: document.getElementById("toggleMaskZhBtn"),
-        toggleMaskZhIcon: document.getElementById("toggleMaskZhIcon"),
-        toggleMaskZhText: document.getElementById("toggleMaskZhText"),
+        toggleBilingualVisibilityBtn: document.getElementById("toggleBilingualVisibilityBtn"),
+        finishCurrentSentenceBtn: document.getElementById("finishCurrentSentenceBtn"),
         letterInputDisplay: document.getElementById("letterInputDisplay"),
         letterInput: document.getElementById("letterInput"),
         finishLetterInputBtn: document.getElementById("finishLetterInputBtn"),
@@ -712,7 +701,7 @@
         micIconSvg: document.getElementById("micIconSvg"),
         waveBarsWrap: document.getElementById("waveBarsWrap"),
         mainRecordBtnText: document.getElementById("mainRecordBtnText"),
-        rereadVoiceBtn: document.getElementById("rereadVoiceBtn"),
+
         openKeyboardModeBtn: document.getElementById("openKeyboardModeBtn"),
         accuracyBadge: document.getElementById("accuracyBadge"),
         statTotalWords: document.getElementById("statTotalWords"),
@@ -1187,6 +1176,8 @@
        */
       function resetCurrentEvaluation() {
         const cur = getCurrentSentence();
+        state.maskEn = false;
+        state.maskZh = false;
         state.wordTokens = buildWordTokens(cur.en);
         state.transcript = "";
         if (dom.letterInput) dom.letterInput.value = "";
@@ -1764,19 +1755,13 @@
           dom.displayZh.textContent = cur.zh;
           dom.displayZh.className = "flex-1 text-base sm:text-lg font-medium text-slate-700 dark:text-slate-200 transition-all";
         }
-        if (dom.toggleMaskEnBtn) {
-          dom.toggleMaskEnIcon.textContent = state.maskEn ? "🙈" : "👁️";
-          dom.toggleMaskEnText.textContent = state.maskEn ? "显示英文" : "隐藏英文";
-          dom.toggleMaskEnBtn.className = state.maskEn
-            ? "shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-indigo-300 dark:border-indigo-700 bg-indigo-600 text-white text-xs font-semibold shadow-xs transition cursor-pointer"
-            : "shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-indigo-50 dark:hover:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 shadow-xs transition cursor-pointer";
-        }
-        if (dom.toggleMaskZhBtn) {
-          dom.toggleMaskZhIcon.textContent = state.maskZh ? "🙈" : "👁️";
-          dom.toggleMaskZhText.textContent = state.maskZh ? "显示中文" : "隐藏中文";
-          dom.toggleMaskZhBtn.className = state.maskZh
-            ? "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-indigo-300 dark:border-indigo-700 bg-indigo-600 text-white text-xs font-semibold shadow-xs transition cursor-pointer"
-            : "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 hover:bg-indigo-50 dark:hover:bg-slate-800 text-xs font-semibold text-slate-600 dark:text-slate-300 shadow-xs transition cursor-pointer";
+        if (dom.toggleBilingualVisibilityBtn) {
+          const hidden = state.maskEn && state.maskZh;
+          dom.toggleBilingualVisibilityBtn.textContent = hidden ? "🙈" : "👁️";
+          dom.toggleBilingualVisibilityBtn.setAttribute("aria-label", hidden ? "显示英文和中文" : "隐藏英文和中文");
+          dom.toggleBilingualVisibilityBtn.title = hidden ? "显示英文与中文" : "隐藏英文与中文";
+          dom.toggleBilingualVisibilityBtn.classList.toggle("bg-indigo-600", hidden);
+          dom.toggleBilingualVisibilityBtn.classList.toggle("text-white", hidden);
         }
 
         // 播报状态指示
@@ -1823,6 +1808,9 @@
         stopAllActivity();
         const total = state.sentences.length;
         state.currentIndex = ((index % total) + total) % total;
+        // 新句子默认显示完整英中，不沿用上一句的遮蔽状态。
+        state.maskEn = false;
+        state.maskZh = false;
         saveCurrentIndex();
         const cur = getCurrentSentence();
         state.wordTokens = buildWordTokens(cur.en);
@@ -1835,6 +1823,40 @@
         renderCharacterProgress();
         syncEditorFields();
         renderAll();
+      }
+
+      async function finishCurrentSentence() {
+        stopAllActivity();
+        const total = state.sentences.length;
+        if (!total) return;
+        const lesson = window.EnglishRepo?.getActiveLesson?.();
+        const lessonId = lesson?.id || completionLessonId;
+
+        if (completionProgress >= 0 && lessonId && lessonId === completionLessonId
+            && state.currentIndex === completionProgress && !articleCompletionRecorded) {
+          completionProgress += 1;
+        }
+
+        if (state.currentIndex < total - 1) {
+          switchSentence(state.currentIndex + 1);
+          return;
+        }
+
+        // 末句点击“完成”时，只有从第一句开始并逐句完成整篇文章才累计。
+        if (completionProgress >= total && lesson && lessonId === completionLessonId && !articleCompletionRecorded) {
+          articleCompletionRecorded = true;
+          lesson.studyCount = Math.max(0, Number(lesson.studyCount) || 0) + 1;
+          try {
+            await window.EnglishRepo.saveRepo();
+            showToast(`🎉 本篇学习完成！累计学习 ${lesson.studyCount} 次。`, "success");
+          } catch (err) {
+            showToast("本篇已完成，但学习次数保存失败，请检查本地仓库。", "error");
+          }
+        } else if (articleCompletionRecorded) {
+          showToast("这篇文章本轮已经计入学习次数。", "info");
+        } else {
+          showToast("已完成当前句子。若要计入整篇学习次数，请从第一句开始逐句点击“完成”直到末句。", "info");
+        }
       }
 
       function syncEditorFields() {
@@ -1856,25 +1878,18 @@
           state.rate = parseFloat(e.target.value) || 1.0;
         });
 
-        dom.toggleMaskEnBtn?.addEventListener("click", () => {
-          state.maskEn = !state.maskEn;
+        dom.toggleBilingualVisibilityBtn?.addEventListener("click", () => {
+          const shouldHide = !(state.maskEn && state.maskZh);
+          state.maskEn = shouldHide;
+          state.maskZh = shouldHide;
           renderAll();
-          showToast(
-            state.maskEn
-              ? "已隐藏英文：默写拼写时，每输对一个单词就单独绿色显示一个！"
-              : "已显示完整英文原文",
-            "info"
-          );
-        });
-
-        dom.toggleMaskZhBtn?.addEventListener("click", () => {
-          state.maskZh = !state.maskZh;
-          renderAll();
+          showToast(shouldHide ? "已同时隐藏英文和中文" : "已同时显示英文和中文", "info");
         });
 
         window.addEventListener("practice:set-mask-en", e => {
           if (typeof e.detail?.mask === "boolean") {
             state.maskEn = e.detail.mask;
+            state.maskZh = e.detail.mask;
             renderAll();
           }
         });
@@ -1901,8 +1916,8 @@
         // 中央超大主录音按钮
         dom.mainRecordBtn.addEventListener("click", () => toggleRecordingAction());
 
-        // 只保留重读按钮；主按钮负责开始/结束切换。
-        dom.rereadVoiceBtn.addEventListener("click", () => rereadVoiceInput());
+        // 统一显示/隐藏英中；“完成”逐句推进，完整走完文章才累计一次学习次数。
+        dom.finishCurrentSentenceBtn?.addEventListener("click", () => finishCurrentSentence());
         dom.repeatSentenceBtn.addEventListener("click", () => startSentenceRepeat());
 
         // 快捷键：Shift+R 重播当前句子（支持在输入框打字时直接触发，不打断输入）；空格键触发录音
@@ -2107,6 +2122,11 @@
           .filter(item => item.en);
         if (!state.sentences.length) return;
         state.currentIndex = Math.max(0, Math.min(Number(event.detail?.index || 0), state.sentences.length - 1));
+        completionLessonId = event.detail?.lessonId || window.EnglishRepo?.getActiveLesson?.()?.id || null;
+        completionProgress = state.currentIndex === 0 && completionLessonId ? 0 : -1;
+        articleCompletionRecorded = false;
+        state.maskEn = false;
+        state.maskZh = false;
         saveSentences();
         state.wordTokens = buildWordTokens(getCurrentSentence().en);
         state.transcript = "";
@@ -2201,6 +2221,7 @@
         book: String(lesson.book || "未分类"),
         category: String(lesson.category || "默认分类"),
         audioUrl: String(lesson.audioUrl || ""),
+        studyCount: Math.max(0, Number(lesson.studyCount) || 0),
         sentences: Array.isArray(lesson.sentences) ? lesson.sentences
           .filter(x => x && typeof x.en === "string")
           .map(x => ({ en: x.en.trim(), zh: typeof x.zh === "string" ? x.zh.trim() : "" }))
@@ -2220,7 +2241,7 @@
     repo.lessons.forEach(lesson => {
       const option = document.createElement("option");
       option.value = lesson.id;
-      option.textContent = `${lesson.book || "未分类"} / ${lesson.category || "默认分类"} / ${lesson.name}（${lesson.sentences.length} 句）`;
+      option.textContent = `${lesson.book || "未分类"} / ${lesson.category || "默认分类"} / ${lesson.name}（${lesson.sentences.length} 句 · 学习 ${Math.max(0, Number(lesson.studyCount) || 0)} 次）`;
       select.appendChild(option);
     });
     if (activeLessonId && repo.lessons.some(x => x.id === activeLessonId)) {
@@ -2236,7 +2257,7 @@
     activeLessonId = id;
     renderLessonSelect();
     window.dispatchEvent(new CustomEvent("repository:load-sentences", {
-      detail: { sentences: lesson.sentences, index: sentenceIndex }
+      detail: { lessonId: id, sentences: lesson.sentences, index: sentenceIndex }
     }));
     status(`当前课程：${lesson.name}`);
   }
@@ -2994,7 +3015,7 @@
     if (inputLabel) inputLabel.textContent = "";
     if (finishBtn) finishBtn.textContent = dictation ? "评估" : "完成";
     if (resultHeading) resultHeading.textContent = dictation ? "本次听写评估结果" : "本次跟读评估结果";
-    window.dispatchEvent(new CustomEvent("practice:set-mask-en", { detail: { mask: dictation } }));
+    window.dispatchEvent(new CustomEvent("practice:set-mask-en", { detail: { mask: false } }));
     if (dictation) {
       const li = document.getElementById("letterInput");
       if (li) setTimeout(() => li.focus({ preventScroll: true }), 50);
@@ -3094,7 +3115,7 @@
         <span class="text-slate-300 dark:text-slate-600 select-none pr-0.5" title="按住上下拖动排序">⋮⋮</span>
         <button type="button" data-library-id="${esc(item.id)}" class="min-w-0 flex-1 text-left">
           <span class="block font-semibold truncate">${esc(item.name)}</span>
-          <span class="block text-[10px] opacity-65 mt-0.5">${item.sentences.length} 条句子</span>
+          <span class="block text-[10px] opacity-65 mt-0.5">${item.sentences.length} 条句子 · 学习 ${Math.max(0, Number(item.studyCount) || 0)} 次</span>
         </button>
         <div class="flex flex-col gap-0.5 shrink-0">
           <button type="button" data-move-dir="-1" data-move-id="${esc(item.id)}" ${idx===0?'disabled':''} title="上移一位" class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100 text-[10px] font-bold leading-none ${idx===0?'opacity-30 cursor-not-allowed':'cursor-pointer'}">↑</button>
@@ -3161,7 +3182,7 @@
       }
       $("libraryContentPreview").innerHTML = `
         <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
-          <span class="text-xs text-slate-500">共 ${selected.sentences.length} 句 · 每句均可独立编辑或删除</span>
+          <span class="text-xs text-slate-500">共 ${selected.sentences.length} 句 · 已完整学习 ${Math.max(0, Number(selected.studyCount) || 0)} 次 · 每句均可独立编辑或删除</span>
           <button type="button" id="libraryAddSentenceBtn" class="rounded-lg bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300 px-3 py-1.5 text-xs font-semibold">＋ 添加英中句子</button>
         </div>
         ${selected.sentences.length ? selected.sentences.map((s,i) =>
@@ -3823,7 +3844,7 @@
     }
 
     quickLessonSelect.innerHTML = lessonsInFolder
-      .map(item => `<option value="${esc(item.id)}">${esc(item.name)} (${item.sentences.length}句)</option>`)
+      .map(item => `<option value="${esc(item.id)}">${esc(item.name)} (${item.sentences.length}句 · 学习${Math.max(0, Number(item.studyCount) || 0)}次)</option>`)
       .join("");
 
     const targetId = preferredLessonId
