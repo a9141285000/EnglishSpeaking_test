@@ -6,6 +6,7 @@
   <title>双语跟读与逐词发音评估助手 · v7</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -366,6 +367,18 @@
         <span id="activeContentLabel" class="hidden"></span>
       </div>
       <span id="sentenceCounter" class="text-xs font-bold text-indigo-600 dark:text-indigo-300 whitespace-nowrap shrink-0 px-2 py-1 rounded-lg bg-indigo-50/70 dark:bg-indigo-950/40">1 / 1</span>
+    </section>
+    <section id="studyExportBar" class="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2">
+      <span class="text-xs font-semibold text-slate-500 mr-1">导出</span>
+      <select id="studyExportLayout" aria-label="导出排版" class="rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-2.5 py-2 text-xs font-semibold">
+        <option value="vertical">上英文 · 下中文</option>
+        <option value="horizontal">左英文 · 右中文</option>
+      </select>
+      <button id="exportStudyTxtBtn" type="button" class="rounded-lg bg-slate-100 dark:bg-slate-800 px-3 py-2 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700">TXT</button>
+      <button id="exportStudyMdBtn" type="button" class="rounded-lg bg-slate-100 dark:bg-slate-800 px-3 py-2 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700">MD</button>
+      <button id="exportStudyPdfBtn" type="button" class="rounded-lg bg-slate-100 dark:bg-slate-800 px-3 py-2 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700">PDF</button>
+      <button id="shareStudyImageBtn" type="button" class="rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-700">截图 / 分享</button>
+      <span id="studyExportStatus" class="text-[11px] text-slate-400" aria-live="polite">选择排版后导出</span>
     </section>
       <!-- 保留隐藏的兼容节点，避免旧版调试/编辑逻辑影响练习引擎；用户不再使用独立精选句库 -->
       <div class="hidden" aria-hidden="true">
@@ -1826,12 +1839,212 @@
         renderAll();
       }
 
+      const PRACTICE_LOG_KEY = "english_practice_attempt_history_v1";
+
+      function getPracticeLog() {
+        try {
+          const value = JSON.parse(localStorage.getItem(PRACTICE_LOG_KEY) || "[]");
+          return Array.isArray(value) ? value : [];
+        } catch (_) { return []; }
+      }
+
+      function savePracticeAttempt() {
+        const lesson = window.EnglishRepo?.getActiveLesson?.();
+        const sentence = getCurrentSentence();
+        if (!sentence || !sentence.en) return;
+        const entry = {
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+          timestamp: new Date().toISOString(),
+          lessonId: lesson?.id || "",
+          book: lesson?.book || "",
+          category: lesson?.category || "",
+          lesson: lesson?.name || document.getElementById("activeContentLabel")?.textContent || "当前文章",
+          sentenceIndex: state.currentIndex + 1,
+          en: sentence.en,
+          zh: sentence.zh || "",
+          input: String(state.transcript || dom.letterInput?.value || "").trim()
+        };
+        const log = getPracticeLog();
+        log.push(entry);
+        localStorage.setItem(PRACTICE_LOG_KEY, JSON.stringify(log.slice(-5000)));
+      }
+
+      function getCurrentLessonExportData() {
+        const lesson = window.EnglishRepo?.getActiveLesson?.();
+        const sentences = Array.isArray(lesson?.sentences) ? lesson.sentences : state.sentences;
+        const log = getPracticeLog().filter(x => lesson?.id
+          ? x.lessonId === lesson.id
+          : x.lesson === (lesson?.name || ""));
+        return {
+          lesson,
+          title: [lesson?.book, lesson?.category, lesson?.name].filter(Boolean).join(" / ") || "英语学习记录",
+          sentences,
+          log,
+          exportedAt: new Date()
+        };
+      }
+
+      function getStudyExportLayout() {
+        return document.getElementById("studyExportLayout")?.value || "vertical";
+      }
+
+      function escapeStudyExport(value) {
+        return String(value ?? "").replace(/[&<>"']/g, ch => ({
+          "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+        }[ch]));
+      }
+
+      function formatStudyExportTime(value) {
+        const date = value instanceof Date ? value : new Date(value || Date.now());
+        return date.toLocaleString("zh-CN", { hour12: false });
+      }
+
+      function getStudyExportHeader(data) {
+        const lesson = data.lesson || {};
+        const sourceParts = [lesson.book, lesson.category].filter(Boolean);
+        const source = `${sourceParts.join("-")}${lesson.name ? ` ${lesson.name}` : ""}` || "英语学习记录";
+        return {
+          source,
+          time: formatStudyExportTime(data.exportedAt)
+        };
+      }
+
+      function buildStudyReportHtml(data) {
+        const layout = getStudyExportLayout();
+        const header = getStudyExportHeader(data);
+        const rows = data.sentences.map(item => {
+          const en = escapeStudyExport(item.en || "");
+          const zh = escapeStudyExport(item.zh || "");
+          return layout === "horizontal"
+            ? `<div class="pair horizontal"><div class="en">${en}</div><div class="zh">${zh}</div></div>`
+            : `<div class="pair vertical"><div class="en">${en}</div><div class="zh">${zh}</div></div>`;
+        }).join("");
+        return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+          <title>${escapeStudyExport(data.title)}</title><style>
+          *{box-sizing:border-box}body{font-family:Arial,"Microsoft YaHei",sans-serif;color:#1f2937;margin:0;padding:20px;background:#fff}
+          .sheet{max-width:1000px;margin:auto}
+          .metadata{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:0 0 12px;margin:0 0 8px;border-bottom:1px solid #e5e7eb;font-size:13px;color:#475569}
+          .meta-source{min-width:0;text-align:left}.meta-time{flex:none;text-align:right;white-space:nowrap;color:#64748b}
+          .pair{display:flex;gap:16px;align-items:baseline;padding:6px 0;line-height:1.5;break-inside:avoid;border-bottom:1px solid #edf0f3}
+          .en{font-family:"Times New Roman",Times,serif;font-size:16px;font-weight:600;color:#1f2937;min-width:0}
+          .zh{font-family:Arial,"Microsoft YaHei",sans-serif;font-size:14px;color:#475569;min-width:0}
+          .vertical{flex-direction:column;gap:1px}.horizontal{flex-direction:row}
+          .horizontal .en{flex:1.2}.horizontal .zh{flex:1}
+          @media(max-width:650px){.horizontal{flex-direction:column;gap:1px}.pair{padding:7px 0}}
+          @media print{body{padding:0}.pair{break-inside:avoid;padding:4px 0}}
+          </style></head><body><main class="sheet" id="studyExportCapture"><header class="metadata"><div class="meta-source">${escapeStudyExport(header.source)}</div><time class="meta-time">${escapeStudyExport(header.time)}</time></header>${rows}</main></body></html>`;
+      }
+
+      function getStudyExportBaseName(data) {
+        const parts = [data.lesson?.book, data.lesson?.category, data.lesson?.name].filter(Boolean);
+        const date = data.exportedAt instanceof Date ? data.exportedAt : new Date(data.exportedAt || Date.now());
+        const stamp = [
+          date.getFullYear(),
+          String(date.getMonth() + 1).padStart(2, "0"),
+          String(date.getDate()).padStart(2, "0"),
+          String(date.getHours()).padStart(2, "0") + String(date.getMinutes()).padStart(2, "0")
+        ].join("-");
+        return [...(parts.length ? parts : ["English-study"]), stamp].join("_")
+          .replace(/[\\/:*?"<>|]/g, "_");
+      }
+
+      function downloadStudyText() {
+        const data = getCurrentLessonExportData();
+        const horizontal = getStudyExportLayout() === "horizontal";
+        const header = getStudyExportHeader(data);
+        const metadata = `${header.source}    ${header.time}`;
+        const lines = data.sentences.map(item => {
+          const en = String(item.en || "").trim();
+          const zh = String(item.zh || "").trim();
+          return horizontal ? `${en}    ${zh}` : `${en}\n${zh}`;
+        });
+        const blob = new Blob(["\ufeff" + metadata + "\n\n" + lines.join("\n\n")], {type:"text/plain;charset=utf-8"});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${getStudyExportBaseName(data)}.txt`;
+        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+        const status = document.getElementById("studyExportStatus");
+        if (status) status.textContent = "TXT 已导出";
+      }
+
+      function downloadStudyMarkdown() {
+        const data = getCurrentLessonExportData();
+        const horizontal = getStudyExportLayout() === "horizontal";
+        const escapeMd = value => String(value || "").replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
+        const header = getStudyExportHeader(data);
+        const metadata = `**${escapeMd(header.source)}**  ·  ${escapeMd(header.time)}`;
+        let content;
+        if (horizontal) {
+          content = [metadata, "", "| English | 中文 |", "|---|---|", ...data.sentences.map(item =>
+            `| ${escapeMd(item.en)} | ${escapeMd(item.zh)} |`
+          )].join("\n");
+        } else {
+          content = [metadata, "", ...data.sentences.map(item =>
+            `**${escapeMd(item.en)}**  \n${escapeMd(item.zh)}`
+          )].join("\n\n");
+        }
+        const blob = new Blob(["\ufeff" + content + "\n"], {type:"text/markdown;charset=utf-8"});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${getStudyExportBaseName(data)}.md`;
+        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+        const status = document.getElementById("studyExportStatus");
+        if (status) status.textContent = "Markdown 已导出";
+      }
+
+      function exportStudyPdf() {
+        const data = getCurrentLessonExportData();
+        const win = window.open("", "_blank");
+        if (!win) { showToast("请允许浏览器打开新窗口后重试。", "error"); return; }
+        win.document.open(); win.document.write(buildStudyReportHtml(data)); win.document.close();
+        win.onload = () => win.print();
+        const status = document.getElementById("studyExportStatus");
+        if (status) status.textContent = "在打印窗口选择“另存为 PDF”";
+      }
+
+      async function shareStudyScreenshot() {
+        const data = getCurrentLessonExportData();
+        const status = document.getElementById("studyExportStatus");
+        const wrapper = document.createElement("div");
+        wrapper.style.cssText = "position:fixed;left:-10000px;top:0;width:1000px;background:#ffffff;";
+        const reportHtml = buildStudyReportHtml(data);
+        const reportStyle = reportHtml.match(/<style>([\s\S]*?)<\/style>/i)?.[1] || "";
+        wrapper.innerHTML = reportHtml.replace(/^.*?<body>/s, "").replace(/<\/body>[\s\S]*$/i, "");
+        if (reportStyle) {
+          const styleNode = document.createElement("style");
+          styleNode.textContent = reportStyle;
+          wrapper.prepend(styleNode);
+        }
+        document.body.appendChild(wrapper);
+        try {
+          if (!window.html2canvas) throw new Error("截图组件未加载，请检查网络后刷新网页。");
+          const capture = wrapper.querySelector("#studyExportCapture") || wrapper.querySelector("main");
+          const canvas = await window.html2canvas(capture, {backgroundColor:"#ffffff", scale:2, useCORS:true});
+          const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+          if (!blob) throw new Error("截图生成失败。");
+          const file = new File([blob], `${getStudyExportBaseName(data)}.png`, {type:"image/png"});
+          if (navigator.share && (!navigator.canShare || navigator.canShare({files:[file]}))) {
+            await navigator.share({title:data.title, text:"我的英语学习记录", files:[file]});
+            if (status) status.textContent = "已打开系统分享菜单";
+          } else {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a"); a.href=url; a.download=`${getStudyExportBaseName(data)}.png`;
+            document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+            if (status) status.textContent = "PNG 截图已保存";
+          }
+        } catch (err) { showToast(err?.message || "截图或分享失败。", "error"); }
+        finally { wrapper.remove(); }
+      }
+
       async function finishCurrentSentence() {
         stopAllActivity();
         const total = state.sentences.length;
         if (!total) return;
         const lesson = window.EnglishRepo?.getActiveLesson?.();
         const lessonId = lesson?.id || completionLessonId;
+        savePracticeAttempt();
 
         if (completionProgress >= 0 && lessonId && lessonId === completionLessonId
             && state.currentIndex === completionProgress && !articleCompletionRecorded) {
@@ -1919,6 +2132,10 @@
 
         // 统一显示/隐藏英中；“完成”逐句推进，完整走完文章才累计一次学习次数。
         dom.finishCurrentSentenceBtn?.addEventListener("click", () => finishCurrentSentence());
+        document.getElementById("exportStudyTxtBtn")?.addEventListener("click", downloadStudyText);
+        document.getElementById("exportStudyMdBtn")?.addEventListener("click", downloadStudyMarkdown);
+        document.getElementById("exportStudyPdfBtn")?.addEventListener("click", exportStudyPdf);
+        document.getElementById("shareStudyImageBtn")?.addEventListener("click", shareStudyScreenshot);
         dom.repeatSentenceBtn.addEventListener("click", () => startSentenceRepeat());
 
         // 快捷键：Shift+R 重播当前句子（支持在输入框打字时直接触发，不打断输入）；空格键触发录音
