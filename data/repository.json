@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-04T05:00:00.714Z",
+  "updatedAt": "2026-12-04T05:24:34.355Z",
   "catalog": [
     {
       "name": "新概念英语",
@@ -39,6 +39,7 @@
       "book": "新概念英语",
       "category": "Lesson 16",
       "audioUrl": "",
+      "studyCount": 0,
       "sentences": [
         {
           "en": "What was the polite request?",
@@ -92,6 +93,7 @@
       "book": "新概念英语",
       "category": "Lesson 17",
       "audioUrl": "",
+      "studyCount": 0,
       "sentences": [
         {
           "en": "Why doesn't Aunt Jennifer tell anyone how old she is?",
@@ -145,6 +147,7 @@
       "book": "PTE",
       "category": "RA",
       "audioUrl": "",
+      "studyCount": 0,
       "sentences": [
         {
           "en": "This time the University is running a series of workshops for final year students on how to do well in interviews.",
@@ -166,6 +169,7 @@
       "book": "PTE",
       "category": "RA",
       "audioUrl": "",
+      "studyCount": 0,
       "sentences": [
         {
           "en": "The best time to visit Canada is during fall months,",
@@ -199,6 +203,7 @@
       "book": "新概念英语",
       "category": "Lesson 1",
       "audioUrl": "",
+      "studyCount": 0,
       "sentences": [
         {
           "en": "What had happened to the writer's bag?",
@@ -248,6 +253,7 @@
       "book": "PTE",
       "category": "RA",
       "audioUrl": "",
+      "studyCount": 0,
       "sentences": [
         {
           "en": "This time the University is running a series of workshops for final year students on how to do well in interviews.",
@@ -269,6 +275,7 @@
       "book": "PTE",
       "category": "RA",
       "audioUrl": "",
+      "studyCount": 0,
       "sentences": [
         {
           "en": "We've spent a lot of money over the last 70 years on flood control, and it's protected millions of people and has saved us billions of dollars.",
@@ -290,6 +297,7 @@
       "book": "PTE",
       "category": "RA",
       "audioUrl": "",
+      "studyCount": 0,
       "sentences": [
         {
           "en": "Your tutor helps you",
@@ -331,6 +339,7 @@
       "book": "PTE",
       "category": "RA",
       "audioUrl": "",
+      "studyCount": 0,
       "sentences": [
         {
           "en": "due to climate change of normal weather,",
@@ -372,6 +381,7 @@
       "book": "PTE",
       "category": "RA",
       "audioUrl": "",
+      "studyCount": 0,
       "sentences": [
         {
           "en": "Efficiency is not your friend when it comes to cognitive growth.",
@@ -401,6 +411,7 @@
       "book": "新概念英语",
       "category": "第二册",
       "audioUrl": "",
+      "studyCount": 0,
       "sentences": [
         {
           "en": "Why doesn't Aunt Jennifer tell anyone how old she is?",
@@ -454,6 +465,7 @@
       "book": "新概念英语",
       "category": "第二册",
       "audioUrl": "",
+      "studyCount": 0,
       "sentences": [
         {
           "en": "What had happened to the writer's bag?",
@@ -503,6 +515,7 @@
       "book": "新概念英语",
       "category": "第二册",
       "audioUrl": "",
+      "studyCount": 0,
       "sentences": [
         {
           "en": "When will the writer see the play?",
@@ -572,9 +585,11 @@
     },
     {
       "id": "lesson-mx8il4ii-vt3z9x",
+      "name": "1.跑腿跑到一半計畫全變，新同事群組叮咚響不停",
       "book": "Youtebe",
       "category": "English Listening Practice",
-      "name": "1.跑腿跑到一半計畫全變，新同事群組叮咚響不停",
+      "audioUrl": "",
+      "studyCount": 0,
       "sentences": [
         {
           "en": "So I'm really excited about today. I've got like five errands to run.",
