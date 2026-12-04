@@ -334,15 +334,16 @@
               <input id="ghPath" type="text" value="data/repository.json" class="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2"/>
             </label>
           </div>
-          <label class="block text-xs">GitHub Personal Access Token（仅保存在当前浏览器会话，不会写入仓库）
-            <input id="ghToken" type="password" autocomplete="off" placeholder="github_pat_..." class="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2"/>
+          <label class="block text-xs">GitHub Token（首次设置后保存在本设备浏览器，不会写入仓库）
+            <input id="ghToken" type="password" autocomplete="off" placeholder="首次配置时粘贴 GitHub Token" class="mt-1 w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2"/>
           </label>
           <div class="flex flex-wrap gap-2">
-            <button id="ghSaveConfigBtn" type="button" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-semibold">保存仓库设置</button>
+            <button id="ghSaveConfigBtn" type="button" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-xs font-semibold">保存设置</button>
             <button id="ghPullBtn" type="button" class="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold">从 GitHub 拉取</button>
-            <button id="ghPushBtn" type="button" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">推送到 GitHub</button>
+            <button id="ghPushBtn" type="button" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">一键同步到 GitHub</button>
           </div>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400">建议使用仅对该仓库有 Contents 读写权限的 Fine-grained token。不要把 Token 发给别人或提交到 GitHub。</p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">每台设备只需设置一次。Token 保存在本设备浏览器中；电脑和 iPhone 需分别设置。建议使用仅对该仓库有 Contents 读写权限的 Fine-grained Token。</p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">电脑和 iPhone 各自首次设置一次；之后点击「一键同步到 GitHub」上传当前设备的课程，或点击「从 GitHub 拉取」更新当前设备。拉取会覆盖本地课程，建议先同步备份。</p>
           <p id="ghSyncMessage" class="text-xs text-slate-500" aria-live="polite">尚未同步。</p>
         </div>
       </details>
@@ -2785,9 +2786,9 @@
     localStorage.setItem("english_repo_github_config", JSON.stringify({
       owner: c.owner, repo: c.repo, branch: c.branch, path: c.path
     }));
-    if (c.token) sessionStorage.setItem("english_repo_github_token", c.token);
-    else sessionStorage.removeItem("english_repo_github_token");
-    syncMessage("GitHub 仓库设置已保存；Token 仅保存在当前会话。");
+    if (c.token) localStorage.setItem("english_repo_github_token", c.token);
+    else localStorage.removeItem("english_repo_github_token");
+    syncMessage("设置已保存在本设备浏览器，下次打开无需重新输入 Token。");
   }
   function loadGitHubConfig() {
     try {
@@ -2796,7 +2797,7 @@
       $("ghRepo").value = c.repo || "";
       $("ghBranch").value = c.branch || "main";
       $("ghPath").value = c.path || "data/repository.json";
-      $("ghToken").value = sessionStorage.getItem("english_repo_github_token") || "";
+      $("ghToken").value = localStorage.getItem("english_repo_github_token") || "";
     } catch (_) {}
   }
   async function githubRequest(method, url, token, body) {
@@ -2815,6 +2816,7 @@
     return data;
   }
   async function githubPull() {
+    saveGitHubConfig();
     const c = githubConfig();
     if (!c.owner || !c.repo || !c.token) throw new Error("请填写 GitHub 用户名、仓库名和 Token。");
     const url = `https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${c.path.split("/").map(encodeURIComponent).join("/")}?ref=${encodeURIComponent(c.branch)}`;
@@ -2829,6 +2831,7 @@
     syncMessage(`拉取成功：${repo.lessons.length} 个课程。`);
   }
   async function githubPush() {
+    saveGitHubConfig();
     const c = githubConfig();
     if (!c.owner || !c.repo || !c.token) throw new Error("请填写 GitHub 用户名、仓库名和 Token。");
     const base = `https://api.github.com/repos/${encodeURIComponent(c.owner)}/${encodeURIComponent(c.repo)}/contents/${c.path.split("/").map(encodeURIComponent).join("/")}`;
