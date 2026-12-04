@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-04T02:39:13.340Z",
+  "updatedAt": "2026-12-04T05:00:00.714Z",
   "catalog": [
     {
       "name": "新概念英语",
@@ -22,6 +22,13 @@
       "folders": [
         "RA",
         "WS"
+      ]
+    },
+    {
+      "name": "Youtebe",
+      "folders": [
+        "默认分类",
+        "English Listening Practice"
       ]
     }
   ],
@@ -390,9 +397,10 @@
     },
     {
       "id": "lesson-mx8dk1b2-67v353",
+      "name": "17.Always young",
       "book": "新概念英语",
       "category": "第二册",
-      "name": "17.Always young",
+      "audioUrl": "",
       "sentences": [
         {
           "en": "Why doesn't Aunt Jennifer tell anyone how old she is?",
@@ -442,9 +450,10 @@
     },
     {
       "id": "lesson-mx8dhi1p-qa1f2p",
+      "name": "18.He ofteb does this",
       "book": "新概念英语",
       "category": "第二册",
-      "name": "18.He ofteb does this",
+      "audioUrl": "",
       "sentences": [
         {
           "en": "What had happened to the writer's bag?",
@@ -490,9 +499,10 @@
     },
     {
       "id": "lesson-mx8dfu8l-evdpl0",
+      "name": "19.Sold out",
       "book": "新概念英语",
       "category": "第二册",
-      "name": "19.Sold out",
+      "audioUrl": "",
       "sentences": [
         {
           "en": "When will the writer see the play?",
@@ -557,6 +567,814 @@
         {
           "en": "'I might as well have them,' I said sadly.",
           "zh": "“我还是把它们拿走吧，”我伤心地说。"
+        }
+      ]
+    },
+    {
+      "id": "lesson-mx8il4ii-vt3z9x",
+      "book": "Youtebe",
+      "category": "English Listening Practice",
+      "name": "1.跑腿跑到一半計畫全變，新同事群組叮咚響不停",
+      "sentences": [
+        {
+          "en": "So I'm really excited about today. I've got like five errands to run.",
+          "zh": "所以我真的很兴奋关于今天。我有大概五件杂事要去办。"
+        },
+        {
+          "en": "Yeah, same here. I've been looking forward to getting everything done.",
+          "zh": "对，我也是。我一直很期待把所有事情搞定。"
+        },
+        {
+          "en": "Oh wait, are you heading to the post office too?",
+          "zh": "哦等等，你正前往邮局也吗？"
+        },
+        {
+          "en": "Actually yeah, I need to pick up a package that's been sitting there for a week.",
+          "zh": "其实是呀，我需要去取一个包裹，已经待在那里一星期了。"
+        },
+        {
+          "en": "A whole week? I usually forget mine for like two weeks, so you're doing great.",
+          "zh": "整整一星期？我通常忘记我的大概两星期，所以你做得很好了。"
+        },
+        {
+          "en": "Huh, well I only remembered because they sent me a reminder.",
+          "zh": "嗯，其实我只记得因为他们发了我一个提醒。"
+        },
+        {
+          "en": "Honestly, without reminders I'd probably never pick up anything.",
+          "zh": "老实说，没有提醒我大概永远不会取任何东西。"
+        },
+        {
+          "en": "So um, since we're both going that way, do you want to just walk together?",
+          "zh": "那嗯，既然我们都去那个方向，你想要干脆走在一起吗？"
+        },
+        {
+          "en": "Sure, that sounds nice. I mean, if you don't mind the company.",
+          "zh": "当然，那听起来不错。我是说，如果你不介意陪伴。"
+        },
+        {
+          "en": "Not at all, it'll be good to have someone to talk to.",
+          "zh": "一点也不，它会很好有个人来聊聊天。"
+        },
+        {
+          "en": "I should warn you though, I'm terrible at being quick with errands.",
+          "zh": "我应该警告你不过，我很糟糕在快速办杂事方面。"
+        },
+        {
+          "en": "That's fine, I'm not exactly the fastest person either.",
+          "zh": "那没关系，我也不是确切最快的人也。"
+        },
+        {
+          "en": "Good, so we're on the same page then.",
+          "zh": "好，所以我们在同一页上那么。"
+        },
+        {
+          "en": "Oh hold on, I just got a text from someone in the team.",
+          "zh": "哦等一下，我刚收到一条短信从团队里的某个人。"
+        },
+        {
+          "en": "Everything okay? You look a little confused.",
+          "zh": "一切还好吗？你看起来有一点困惑。"
+        },
+        {
+          "en": "So apparently the team lunch we had planned for today got cancelled.",
+          "zh": "所以明显地这个团队午餐我们原计划在今天的被取消了。"
+        },
+        {
+          "en": "Wait, really? I was actually looking forward to that.",
+          "zh": "等等，真的吗？我其实正期待着那个。"
+        },
+        {
+          "en": "Yeah, the restaurant said they're closed today for some kind of private event.",
+          "zh": "对，餐厅说他们关门今天因为某种私人活动。"
+        },
+        {
+          "en": "That's kind of annoying, we booked it like two weeks ago.",
+          "zh": "那有点烦人，我们预订了它大概两周前。"
+        },
+        {
+          "en": "I know, right? But I guess things happen.",
+          "zh": "我知道，对吧？但我猜事情总会发生。"
+        },
+        {
+          "en": "Well, at least now we have more time for our errands, I suppose.",
+          "zh": "好吧，至少现在我们有更多时间为我们的杂事，我猜想。"
+        },
+        {
+          "en": "That's one way to look at it. Very positive of you.",
+          "zh": "那是一种方式去看待它。非常积极的你。"
+        },
+        {
+          "en": "I'm just trying to make myself feel better about it, to be honest.",
+          "zh": "我只是试着让我自己感觉好一点关于它，老实说。"
+        },
+        {
+          "en": "Huh, fair enough. So what's on your errand list?",
+          "zh": "嗯，很合理。那什么在你的跑腿清单上？"
+        },
+        {
+          "en": "Okay, so first I need to drop off some dry cleaning.",
+          "zh": "好，所以首先我需要送去一些干洗衣物。"
+        },
+        {
+          "en": "Oh nice, there's a dry cleaner right next to the post office.",
+          "zh": "哦不错，有一家干洗店就在旁边邮局。"
+        },
+        {
+          "en": "Perfect, I've been carrying this bag around for three days already.",
+          "zh": "完美，我一直提着这个袋子到处走三天已经。"
+        },
+        {
+          "en": "Three days? That's impressive commitment to procrastination.",
+          "zh": "三天？那是令人印象深刻的执着对拖延症。"
+        },
+        {
+          "en": "I prefer to call it waiting for the right moment.",
+          "zh": "我更喜欢称它为等待合适的时机。"
+        },
+        {
+          "en": "Sure, that sounds way better. I'm going to steal that excuse.",
+          "zh": "当然，那听起来好得多。我要偷走那个借口。"
+        },
+        {
+          "en": "Feel free, I've got plenty of excuses if you need more.",
+          "zh": "请便，我有大量的借口如果你需要更多。"
+        },
+        {
+          "en": "So after the post office, I also need to stop by the pharmacy.",
+          "zh": "所以在邮局之后，我也需要顺道去药局。"
+        },
+        {
+          "en": "Oh me too, I need to refill a prescription.",
+          "zh": "哦我也是，我需要续配一个处方。"
+        },
+        {
+          "en": "Wow, we really do have the exact same errand list.",
+          "zh": "哇，我们真的有完全相同的跑腿清单。"
+        },
+        {
+          "en": "I know, it's kind of funny how that worked out.",
+          "zh": "我知道，它有点好笑那是怎么凑巧的。"
+        },
+        {
+          "en": "Okay, let's get going before it gets too crowded.",
+          "zh": "好，让我们出发在它变得太拥挤之前。"
+        },
+        {
+          "en": "Good idea, Saturday mornings can get really busy around here.",
+          "zh": "好主意，周六早上能变得非常忙碌在这附近。"
+        },
+        {
+          "en": "I used to go on weekdays, but now my schedule doesn't really allow it.",
+          "zh": "我过去常去在工作日，但现在我的日程不真正允许它。"
+        },
+        {
+          "en": "Yeah, weekdays are so much easier for this kind of stuff.",
+          "zh": "对，工作日是如此容易得多对于这类事情。"
+        },
+        {
+          "en": "So how long have you been working at the company, if you don't mind me asking?",
+          "zh": "那多久了你一直在公司工作，如果你不介意我问？"
+        },
+        {
+          "en": "Oh, just about three weeks. I'm still figuring everything out.",
+          "zh": "哦，只大概三周。我仍在摸索一切事情。"
+        },
+        {
+          "en": "Same, I started two weeks ago, so I'm right behind you.",
+          "zh": "一样，我开始在两周前，所以我就在你后面。"
+        },
+        {
+          "en": "Oh really? I thought you'd been there longer, you seem so comfortable.",
+          "zh": "哦真的吗？我以为你待在那里更久，你看起来如此自在。"
+        },
+        {
+          "en": "Trust me, I'm just good at pretending I know what I'm doing.",
+          "zh": "相信我，我只是擅长假装我知道我在做什么。"
+        },
+        {
+          "en": "Well, that's a useful skill to have, honestly.",
+          "zh": "好吧，那是一个有用的技能去拥有，老实说。"
+        },
+        {
+          "en": "It's gotten me through most of my adult life so far.",
+          "zh": "它已经带我度过大部分我的成年生活到目前为止。"
+        },
+        {
+          "en": "I feel like that's something most people can relate to.",
+          "zh": "我觉得那是某件事大多数人能感同身受的。"
+        },
+        {
+          "en": "Oh look, the post office is right up there. Should we go in first?",
+          "zh": "哦看，邮局就在前面那里。我们应该先进去吗？"
+        },
+        {
+          "en": "Yeah, let's do that. Hopefully the line isn't too long.",
+          "zh": "对，让我们那样做。希望队伍不会太长。"
+        },
+        {
+          "en": "I've never been lucky with post office lines, just so you know.",
+          "zh": "我从来没有幸运过对邮局队伍，只是让你知道。"
+        },
+        {
+          "en": "Oh great, so we might be here for a while then.",
+          "zh": "哦太棒了，所以我们可能待在这里一会儿那么。"
+        },
+        {
+          "en": "Probably, but hey, at least we can keep chatting.",
+          "zh": "大概吧，但嘿，至少我们可以继续聊天。"
+        },
+        {
+          "en": "That's true, waiting alone is the worst part.",
+          "zh": "那是真的，独自等待是最糟糕的部分。"
+        },
+        {
+          "en": "Okay, I've got my ticket number. We're number 47.",
+          "zh": "好了，我拿到了我的号码牌。我们是47号。"
+        },
+        {
+          "en": "And they're currently on number 31. Wonderful.",
+          "zh": "而他们目前在31号。太棒了。"
+        },
+        {
+          "en": "See, I told you my luck with post offices is terrible.",
+          "zh": "看吧，我告诉过你我的运气对邮局是很糟糕的。"
+        },
+        {
+          "en": "Well, I guess we should find somewhere to sit down.",
+          "zh": "好吧，我猜我们应该找某个地方坐下来。"
+        },
+        {
+          "en": "There are a couple of chairs over by the window.",
+          "zh": "有几张椅子在那边靠窗的地方。"
+        },
+        {
+          "en": "So have you figured out where you're going to eat lunch now?",
+          "zh": "那你已经想好哪里你要去吃午餐现在？"
+        },
+        {
+          "en": "Not really, I was counting on that team lunch to be honest.",
+          "zh": "还没有，我正指望着那个团队午餐老实说。"
+        },
+        {
+          "en": "Me too, I didn't even think about a backup plan.",
+          "zh": "我也是，我甚至没想过一个备用计划。"
+        },
+        {
+          "en": "I'm the kind of person who never has a backup plan for anything.",
+          "zh": "我是那种人从来没有一个备用计划对任何事。"
+        },
+        {
+          "en": "Ha, same. I just sort of hope things work out on their own.",
+          "zh": "哈，一样。我只是有点希望事情顺利解决靠它们自己。"
+        },
+        {
+          "en": "And when they don't, I just stand there looking surprised.",
+          "zh": "而当它们没有时，我只是站在那里看起来很惊讶。"
+        },
+        {
+          "en": "That's so relatable, like why am I always caught off guard?",
+          "zh": "那太有共鸣了，就像为什么我总是措手不及？"
+        },
+        {
+          "en": "Oh, I just got another message in the group chat.",
+          "zh": "哦，我刚收到另一条消息在群聊里。"
+        },
+        {
+          "en": "What does it say? Are they trying to find another restaurant?",
+          "zh": "它说什么？他们正试着找另一家餐厅吗？"
+        },
+        {
+          "en": "Yeah, someone suggested that new sandwich place on Oak Street.",
+          "zh": "对，有人提议那家新三明治店在橡树街上。"
+        },
+        {
+          "en": "Oh, I've walked past that place. It always smells amazing.",
+          "zh": "哦，我走过那家店。它总是闻起来棒极了。"
+        },
+        {
+          "en": "Really? I haven't been there yet, but I've heard good things.",
+          "zh": "真的吗？我还没去过那里，但我听说过好评价。"
+        },
+        {
+          "en": "Should we tell them we're interested? I mean, if you want to go.",
+          "zh": "我们应该告诉他们我们有兴趣吗？我是说，如果你想去。"
+        },
+        {
+          "en": "Yeah, sure, let me reply and say we're both in.",
+          "zh": "好啊，当然，让我回复并说我们两个都参加。"
+        },
+        {
+          "en": "Cool, at least something good came out of the cancellation.",
+          "zh": "酷，至少某些好事出来了从这次取消中。"
+        },
+        {
+          "en": "That's the spirit, always finding the silver lining.",
+          "zh": "就是这股精神，总是找到一线希望。"
+        },
+        {
+          "en": "I wouldn't say always, but I'm trying today.",
+          "zh": "我不会说总是，但我今天正在尝试。"
+        },
+        {
+          "en": "Oh, they just called number 35. We're getting closer.",
+          "zh": "哦，他们刚叫了35号。我们正越来越近。"
+        },
+        {
+          "en": "Finally, I was starting to lose hope over here.",
+          "zh": "终于，我正开始失去希望在这边。"
+        },
+        {
+          "en": "You know what I always wonder? Why do post offices move so slowly?",
+          "zh": "你知道我总是好奇什么吗？为什么邮局动作如此缓慢？"
+        },
+        {
+          "en": "I think it's like a universal thing. Every post office in the world is slow.",
+          "zh": "我觉得它像是一件全球通用的事。世界上每家邮局都很慢。"
+        },
+        {
+          "en": "Maybe they do it on purpose to test our patience.",
+          "zh": "也许他们做这件事是故意的为了测试我们的耐心。"
+        },
+        {
+          "en": "If that's the case, I'm definitely failing the test.",
+          "zh": "如果是那种情况，我绝对没通过这个测试。"
+        },
+        {
+          "en": "Huh, okay, while we wait, what else is on your list for today?",
+          "zh": "嗯，好，趁我们等待，还有什么在你的清单上为了今天？"
+        },
+        {
+          "en": "After the dry cleaners, I need to return something at the department store.",
+          "zh": "在干洗店之后，我需要退某样东西在百货公司。"
+        },
+        {
+          "en": "Oh, what are you returning, if that's not too nosy?",
+          "zh": "哦，你正退什么，如果那不是太多管闲事？"
+        },
+        {
+          "en": "Just a jacket that I bought online. It looked way different in the photo.",
+          "zh": "只是一件夹克我买在网上。它看起来完全不同在照片里。"
+        },
+        {
+          "en": "That happens to me all the time. Online shopping is so risky.",
+          "zh": "那发生在我身上一直都是。网上购物是如此有风险。"
+        },
+        {
+          "en": "I keep telling myself I'll stop buying clothes online, but I never do.",
+          "zh": "我一直告诉我自己我将停止买衣服在网上，但我从不做到。"
+        },
+        {
+          "en": "That's like me with takeout. I always say I'll cook more, but nope.",
+          "zh": "那就像我和外卖。我总是说我将多做饭，但才没有。"
+        },
+        {
+          "en": "Oh my gosh, yes, cooking plans are the biggest lies I tell myself.",
+          "zh": "哦我的天，对，做饭计划是最大的谎言我告诉我自己。"
+        },
+        {
+          "en": "I once bought a whole cookbook and used it exactly zero times.",
+          "zh": "我曾经买了一整本食谱并使用了它确切零次。"
+        },
+        {
+          "en": "That is so sad and so funny at the same time.",
+          "zh": "那是如此悲伤又如此好笑在同一时间。"
+        },
+        {
+          "en": "I know, it's just sitting on my shelf judging me.",
+          "zh": "我知道，它只是坐在我的书架上评判我。"
+        },
+        {
+          "en": "Okay, they just called 39. We're almost there.",
+          "zh": "好了，他们刚叫了39号。我们快到了。"
+        },
+        {
+          "en": "Oh, another ping from the group chat, let me check.",
+          "zh": "哦，另一声提示音从群聊里，让我检查一下。"
+        },
+        {
+          "en": "What now? Don't tell me the sandwich place fell through too.",
+          "zh": "现在又怎么了？别告诉我三明治店也泡汤了。"
+        },
+        {
+          "en": "No, no, they're just arguing about what time to meet.",
+          "zh": "不，不，他们只是正在争论几点钟见面。"
+        },
+        {
+          "en": "Oh, that's fine as long as the plan is still on.",
+          "zh": "哦，那没关系只要计划仍然继续。"
+        },
+        {
+          "en": "Yeah, looks like they're thinking 12:30. Does that work for you?",
+          "zh": "对，看起来他们正考虑12:30。那适合你吗？"
+        },
+        {
+          "en": "12:30 should be fine if we finish our errands by then.",
+          "zh": "12:30应该没问题如果我们完成我们的杂事到那时。"
+        },
+        {
+          "en": "We might have to speed things up a little after this.",
+          "zh": "我们可能不得不加快事情一点在这之后。"
+        },
+        {
+          "en": "That's going to be a challenge for someone like me, but I'll try.",
+          "zh": "那将会是一个挑战对于像我这样的人，但我会尝试。"
+        },
+        {
+          "en": "Don't worry, I'll keep us on track.",
+          "zh": "别担心，我会让我们保持在正轨上。"
+        },
+        {
+          "en": "Oh, so you're the organized one between us. Good to know.",
+          "zh": "哦，所以你是有条理的那个在我们之间。很高兴知道。"
+        },
+        {
+          "en": "Well, I wouldn't say organized, more like panicked into being efficient.",
+          "zh": "好吧，我不会说有条理，更像是被逼急了才变得高效。"
+        },
+        {
+          "en": "Huh, that's honestly the most relatable thing I've heard all week.",
+          "zh": "嗯，那老实说是最有共鸣的事我听到过整周。"
+        },
+        {
+          "en": "Number 47, that's us, finally!",
+          "zh": "47号，那是我们，终于！"
+        },
+        {
+          "en": "Oh thank goodness, I thought we'd be here forever.",
+          "zh": "哦谢天谢地，我以为我们会待在这里永远。"
+        },
+        {
+          "en": "Hi, I'm here to pick up a package. Here's my ID.",
+          "zh": "嗨，我来这里取一个包裹。这是我的身份证件。"
+        },
+        {
+          "en": "I'll wait for you by the door, take your time.",
+          "zh": "我将在门边等你，慢慢来。"
+        },
+        {
+          "en": "Okay, got it. That was actually faster than I expected.",
+          "zh": "好了，拿到了。那其实比我预期的更快。"
+        },
+        {
+          "en": "Nice. What did you order? It's a pretty big box.",
+          "zh": "不错。你订了什么？它是一个相当大的箱子。"
+        },
+        {
+          "en": "Just some stuff for my apartment, nothing exciting really.",
+          "zh": "只是一些东西为了我的公寓，没什么令人兴奋的真的。"
+        },
+        {
+          "en": "Are you still settling into your new place?",
+          "zh": "你仍在安顿进你的新住处吗？"
+        },
+        {
+          "en": "Yeah, I moved in about a month ago and I still don't have curtains.",
+          "zh": "对，我搬进来大概一个月前而我仍然没有窗帘。"
+        },
+        {
+          "en": "A month without curtains? That's brave.",
+          "zh": "一个月没有窗帘？那很勇敢。"
+        },
+        {
+          "en": "I keep meaning to buy them, but then I get distracted by other things.",
+          "zh": "我一直打算去买它们，但然后我被分心被其他事情。"
+        },
+        {
+          "en": "Story of my life. I have a whole list of things I keep meaning to do.",
+          "zh": "我生活的写照。我有一整张清单的事情我一直打算去做。"
+        },
+        {
+          "en": "All right, the dry cleaners is just around the corner, let's go.",
+          "zh": "好吧，干洗店就在转角处，我们走吧。"
+        },
+        {
+          "en": "Oh good, I can finally get rid of this heavy bag.",
+          "zh": "哦太好了，我终于可以摆脱这个沉重的袋子。"
+        },
+        {
+          "en": "What's in there that's so heavy? A winter coat or something?",
+          "zh": "什么在里面如此沉重？一件冬季大衣或什么的？"
+        },
+        {
+          "en": "Two coats, a dress, and a blazer that I probably should have washed ages ago.",
+          "zh": "两件大衣，一条连衣裙，和一件西装外套我大概应该洗在很久以前。"
+        },
+        {
+          "en": "No judgment here. I'm the worst at keeping up with laundry.",
+          "zh": "没有评判在这里。我是最糟糕的在跟上洗衣服进度方面。"
+        },
+        {
+          "en": "Really? You seem like someone who has their life together.",
+          "zh": "真的吗？你看起来像某个人把自己的生活打理得井井有条。"
+        },
+        {
+          "en": "Oh, that's the nicest thing anyone's ever said to me, and completely wrong.",
+          "zh": "哦，那是最动听的话任何人曾经对我说，而且完全错误。"
+        },
+        {
+          "en": "Well, at least you're honest about it. That counts for something.",
+          "zh": "好吧，至少你很诚实关于它。那算作有点价值。"
+        },
+        {
+          "en": "Okay, here we are. Go ahead and drop off your stuff.",
+          "zh": "好了，我们到了。去吧放下你的东西。"
+        },
+        {
+          "en": "Hi, I'd like to drop these off for dry cleaning, please.",
+          "zh": "嗨，我想放下这些来干洗，麻烦了。"
+        },
+        {
+          "en": "I'll just browse around while you handle that.",
+          "zh": "我就随便逛逛趁你处理那个。"
+        },
+        {
+          "en": "Done, they said it'll be ready by Wednesday.",
+          "zh": "搞定，他们说它将准备好在周三前。"
+        },
+        {
+          "en": "Nice, that's pretty quick. Okay, pharmacy next.",
+          "zh": "不错，那相当快。好，药局下一站。"
+        },
+        {
+          "en": "Yeah, it's just down the street, maybe a five-minute walk.",
+          "zh": "对，它就在沿着这条街，大概五分钟步行。"
+        },
+        {
+          "en": "Perfect, we're actually making pretty good time so far.",
+          "zh": "完美，我们其实正赶出相当好的时间到目前为止。"
+        },
+        {
+          "en": "Don't jinx it, every time I say that something goes wrong.",
+          "zh": "别乌鸦嘴，每次我说那句话某件事就会出错。"
+        },
+        {
+          "en": "You're right, you're right, I take it back.",
+          "zh": "你是对的，你是对的，我收回那句话。"
+        },
+        {
+          "en": "So what do you think of the office so far, like the vibe and everything?",
+          "zh": "那你觉得办公室怎么样到目前为止，比如氛围和一切？"
+        },
+        {
+          "en": "It seems really chill, honestly. Everyone's been super welcoming.",
+          "zh": "它看起来非常轻松，老实说。每个人都一直超级热情。"
+        },
+        {
+          "en": "Yeah, I agree. I was so nervous on my first day though.",
+          "zh": "对，我同意。我如此紧张在我的第一天不过。"
+        },
+        {
+          "en": "Oh, me too. I couldn't even remember anyone's name for the first three days.",
+          "zh": "哦，我也是。我甚至记不住任何人的名字在最初的三天。"
+        },
+        {
+          "en": "I still mix up a few people to be honest. Don't tell anyone.",
+          "zh": "我仍然弄混几个人老实说。别告诉任何人。"
+        },
+        {
+          "en": "Your secret's safe with me. I do the exact same thing.",
+          "zh": "你的秘密很安全在我这里。我做着完全相同的事。"
+        },
+        {
+          "en": "Oh, here's the pharmacy, let's go in.",
+          "zh": "哦，这里是药局，我们进去吧。"
+        },
+        {
+          "en": "After you. I need to grab some allergy medicine while we're here.",
+          "zh": "你先请。我需要抓点过敏药趁我们在这里。"
+        },
+        {
+          "en": "Oh, is it allergy season already? I haven't noticed anything yet.",
+          "zh": "哦，已经是过敏季了吗？我还没注意到任何事还。"
+        },
+        {
+          "en": "Lucky you, my nose has been running non-stop since last week.",
+          "zh": "幸运的你，我的鼻子一直流鼻涕不停自从上周。"
+        },
+        {
+          "en": "That sounds awful. Have you tried any home remedies?",
+          "zh": "那听起来很糟糕。你试过任何家庭偏方吗？"
+        },
+        {
+          "en": "I tried drinking honey tea, but I think I just like honey tea.",
+          "zh": "我试过喝蜂蜜茶，但我觉得我只是喜欢蜂蜜茶。"
+        },
+        {
+          "en": "Ha, well at least you found a new favorite drink out of it.",
+          "zh": "哈，好吧至少你找到了一个新的最爱饮品从中。"
+        },
+        {
+          "en": "Exactly, every problem leads to a snack discovery somehow.",
+          "zh": "没错，每个问题都通向一个零食发现不知怎的。"
+        },
+        {
+          "en": "Okay, I'm going to go to the counter and ask about my prescription.",
+          "zh": "好，我要去柜台并询问关于我的处方。"
+        },
+        {
+          "en": "Sure, I'll be in the aisle looking for something for my nose.",
+          "zh": "当然，我将在货架过道里找某样东西为了我的鼻子。"
+        },
+        {
+          "en": "Got my prescription, that was surprisingly smooth.",
+          "zh": "拿到了我的处方药，那出乎意料地顺利。"
+        },
+        {
+          "en": "Same here, I found what I needed right away.",
+          "zh": "我这里也是，我找到了我需要的东西立刻。"
+        },
+        {
+          "en": "Look at us being efficient, who would have thought?",
+          "zh": "看看我们这么高效，谁会想到呢？"
+        },
+        {
+          "en": "I know, I'm genuinely impressed with ourselves right now.",
+          "zh": "我知道，我真心佩服我们自己现在。"
+        },
+        {
+          "en": "Okay, so I still need to return that jacket. The store is a few blocks away.",
+          "zh": "好，所以我仍需要退掉那件夹克。商店在几个街区外。"
+        },
+        {
+          "en": "I don't mind walking, it's actually really nice out today.",
+          "zh": "我不介意走路，它其实真的很舒服外面今天。"
+        },
+        {
+          "en": "It is, I almost feel guilty being inside running errands.",
+          "zh": "确实是，我几乎感到内疚待在室内跑腿办杂事。"
+        },
+        {
+          "en": "Well, at least we're walking between places. That counts as being outside.",
+          "zh": "好吧，至少我们正走在不同地点之间。那算作待在户外。"
+        },
+        {
+          "en": "I like how you always find a way to make things sound better.",
+          "zh": "我喜欢你总是找到一种方式让事情听起来更好。"
+        },
+        {
+          "en": "It's a survival skill. If I didn't, I'd be sad about everything.",
+          "zh": "这是一种生存技能。如果我不这样，我会感到难过对所有事情。"
+        },
+        {
+          "en": "Huh, okay, the department store should be right around here.",
+          "zh": "嗯，好，百货公司应该就在这附近。"
+        },
+        {
+          "en": "Oh yeah, I can see it. Wow, it's pretty crowded.",
+          "zh": "哦对，我能看到它。哇，它相当拥挤。"
+        },
+        {
+          "en": "Of course it is, it's Saturday, what did I expect?",
+          "zh": "当然它是，今天是周六，我能期待什么呢？"
+        },
+        {
+          "en": "Do you want me to wait outside or should I come in with you?",
+          "zh": "你想要我在外面等还是我应该和你一起进去？"
+        },
+        {
+          "en": "You can come in if you want. Returns usually don't take too long.",
+          "zh": "你可以进来如果你想。退货通常不会花太久。"
+        },
+        {
+          "en": "Sure, I'll tag along. I might look around a bit.",
+          "zh": "当然，我跟着去。我可能四处看看一点。"
+        },
+        {
+          "en": "Just don't buy anything you don't need. That's my weakness.",
+          "zh": "只是别买任何你不需要的东西。那是我的弱点。"
+        },
+        {
+          "en": "Too late, I've already spotted a nice pair of sunglasses.",
+          "zh": "太迟了，我已经发现了一副好看的太阳镜。"
+        },
+        {
+          "en": "See, this is exactly how it starts. You come in for one thing and leave with five.",
+          "zh": "看吧，这正是事情如何开始的。你进来为了一样东西却离开带着五样。"
+        },
+        {
+          "en": "I'm just looking, I promise I won't actually buy them.",
+          "zh": "我只是看看，我保证我不会真的买它们。"
+        },
+        {
+          "en": "That's what I always say, and then my credit card cries.",
+          "zh": "那是我总是说的，而然后我的信用卡哭泣。"
+        },
+        {
+          "en": "Okay, go do your return. I'll be strong and resist temptation.",
+          "zh": "好了，去办你的退货。我会坚强并抵制诱惑。"
+        },
+        {
+          "en": "Hi, I'd like to return this jacket. I have the receipt right here.",
+          "zh": "嗨，我想退掉这件夹克。我有收据就在这里。"
+        },
+        {
+          "en": "Hey, how'd it go? Was the return easy?",
+          "zh": "嘿，进展如何？退货容易吗？"
+        },
+        {
+          "en": "Super easy, they didn't even ask why I was returning it.",
+          "zh": "超级容易，他们甚至没问为什么我正退掉它。"
+        },
+        {
+          "en": "That's the best kind of return, no awkward explanations needed.",
+          "zh": "那是最棒的一种退货，没有尴尬的解释被需要。"
+        },
+        {
+          "en": "So did you end up buying the sunglasses?",
+          "zh": "那你最终买了那副太阳镜吗？"
+        },
+        {
+          "en": "No, I walked away. I'm very proud of myself right now.",
+          "zh": "没，我走开了。我非常骄傲为我自己现在。"
+        },
+        {
+          "en": "Good job, that takes real willpower.",
+          "zh": "干得好，那需要真正的意志力。"
+        },
+        {
+          "en": "I mean, I might come back for them later, but that's a problem for future me.",
+          "zh": "我是说，我可能回来买它们晚些时候，但那是一个问题留给未来的我。"
+        },
+        {
+          "en": "Ha, future me always gets stuck with the hard decisions.",
+          "zh": "哈，未来的我总是被困住伴随艰难的决定。"
+        },
+        {
+          "en": "Okay, let me check the time. It's almost noon already.",
+          "zh": "好了，让我看看时间。几乎中午已经。"
+        },
+        {
+          "en": "Oh wow, time flies when you're running around like this.",
+          "zh": "哦哇，时间飞逝当你像这样到处奔波时。"
+        },
+        {
+          "en": "So the sandwich place is about a 10-minute walk from here, I think.",
+          "zh": "那三明治店大概是10分钟步行从这里，我想。"
+        },
+        {
+          "en": "That works out perfectly, we'll get there right on time.",
+          "zh": "那安排得完美，我们将到达那里正好准时。"
+        },
+        {
+          "en": "Oh, someone in the group chat just sent the menu. It looks really good.",
+          "zh": "哦，群聊里的某个人刚发了菜单。它看起来真的很好吃。"
+        },
+        {
+          "en": "Let me see. Oh, they have avocado toast, I'm sold!",
+          "zh": "让我看看。哦，他们有牛油果吐司，我被说服了！"
+        },
+        {
+          "en": "You decided that fast. I'm still going to need like 10 minutes to choose.",
+          "zh": "你决定得那么快。我仍然将需要大概10分钟去选择。"
+        },
+        {
+          "en": "I'm very decisive about food. It's the one area of my life where I'm quick.",
+          "zh": "我非常果断关于食物。这是我生活中唯一一个领域我很快的。"
+        },
+        {
+          "en": "I wish I could be like that. I always overthink my food orders.",
+          "zh": "我希望我能像那样。我总是过度思考我的点餐。"
+        },
+        {
+          "en": "Just go with your gut. First thing that sounds good, order it.",
+          "zh": "就跟着你的直觉走。第一样听起来好吃的东西，点它。"
+        },
+        {
+          "en": "That's good advice. I'll try that today and see what happens.",
+          "zh": "那是好建议。我今天会试试那个并看看发生什么。"
+        },
+        {
+          "en": "Oh, I think I can see the place. Is that it with the green sign?",
+          "zh": "哦，我想我能看到那家店了。是那个带有绿色招牌的吗？"
+        },
+        {
+          "en": "Yeah, that's the one. And look, some of our co-workers are already there.",
+          "zh": "对，就是那家。而且看，我们的一些同事已经到了那里。"
+        },
+        {
+          "en": "Oh nice, I recognize Sarah and the guy from accounting.",
+          "zh": "哦不错，我认出了莎拉和那个来自会计部的男生。"
+        },
+        {
+          "en": "You mean David? He's actually really funny once you get to know him.",
+          "zh": "你是指大卫？他其实非常有趣一旦你开始了解他。"
+        },
+        {
+          "en": "Good to know, I haven't really talked to him much yet.",
+          "zh": "很高兴知道，我还没真正和他聊过太多还。"
+        },
+        {
+          "en": "Hey guys, we made it! Sorry, we were running errands nearby.",
+          "zh": "嗨大家，我们赶到了！抱歉，我们刚才正在附近跑腿办杂事。"
+        },
+        {
+          "en": "This place is so cute. I'm glad the original plan fell through, honestly.",
+          "zh": "这家店太可爱了。我很高兴原计划落空了，老实说。"
+        },
+        {
+          "en": "Yeah, sometimes things work out better when plans change.",
+          "zh": "对，有时候事情结果会更好当计划改变时。"
         }
       ]
     }
